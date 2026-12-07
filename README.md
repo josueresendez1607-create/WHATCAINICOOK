@@ -2,154 +2,200 @@
 
 **Descubre qué puedes cocinar con los ingredientes que ya tienes.**
 
-WHATCANICOOK es una app Flutter para Android con identidad **Dark Premium** (grafito `#161618`, superficies elevadas y acento dorado). Conserva la arquitectura original y añade fotografías reales de comida, un logotipo propio y una integración segura con Gemini.
+WHATCANICOOK es una aplicación móvil desarrollada con Flutter y Dart que ayuda a descubrir recetas a partir de los ingredientes disponibles en casa. Su objetivo es reducir la dificultad de decidir qué cocinar, aprovechar mejor los alimentos y ofrecer recetas consultables desde un catálogo local.
 
-## Qué hace
+La aplicación utiliza una interfaz **Dark Premium**, con tonos grafito y acentos dorados.
 
-- Escanea ingredientes con la cámara o galería y permite corregir la lista detectada.
-- Permite ingresar ingredientes manualmente desde un catálogo local.
-- Busca, filtra, ordena y guarda recetas verificadas de **MyPlate (USDA)**.
-- Usa Gemini para **seleccionar** recetas del catálogo oficial; **nunca inventa recetas**.
-- Muestra fotos reales descargadas localmente, con fallback elegante si falla una imagen.
-- Guarda ingredientes, favoritos, historial y perfil en SQLite local.
-- Comparte recetas, abre la fuente original y muestra errores, carga y estados vacíos.
-- Mantiene la clave de Gemini **solo en el backend**.
+## ¿Por qué se desarrolló?
 
-## Estado real del proyecto
+La idea surge de una situación cotidiana: tener ingredientes en casa y no saber qué preparar con ellos. En lugar de depender de búsquedas manuales o de recetas inventadas, WHATCANICOOK permite registrar los ingredientes disponibles y encontrar coincidencias dentro de un catálogo de recetas verificadas.
 
-| Funcionalidad | Estado |
-| --- | --- |
-| Interfaz Dark Premium, navegación, SQLite, catálogo, filtros, favoritos e historial | Implementado; `flutter analyze` sin problemas y pruebas Flutter en verde |
-| Escaneo con IA | Implementado; usa `gemini-3.8-flash` y requiere backend accesible con clave configurada |
-| Recetas | 13 recetas verificadas de MyPlate/USDA con foto local y enlace a la fuente |
-| Generación asistida | Gemini solo devuelve IDs del catálogo; el backend valida y devuelve recetas oficiales |
-| Pruebas backend | `unittest` con Gemini simulado; ninguna clave real en las pruebas |
-| APK de release | Generable; ver la sección «Generar el APK» |
+## Funcionalidades
 
-## Seguridad
+- Escaneo de ingredientes mediante cámara o galería, con reconocimiento visual a través del backend de IA cuando está configurado.
+- Captura y edición manual de ingredientes.
+- Catálogo local de ingredientes y recetas.
+- Búsqueda de recetas compatibles según los ingredientes seleccionados.
+- Priorización de resultados por coincidencia de ingredientes.
+- Consulta de ingredientes faltantes, preparación y pasos de cada receta.
+- Favoritos e historial guardados localmente.
+- Imágenes de recetas y acceso a sus fuentes.
+- Funcionamiento del catálogo y de la búsqueda local sin conexión al backend.
 
-- La clave de Gemini **nunca se incluye en el APK, Flutter, GitHub ni logs**.
-- Flutter solo recibe la URL del backend mediante `--dart-define=WHATCANICOOK_API_BASE_URL=...`.
-- El backend Flask lee `GEMINI_API_KEY` desde `backend/.env` (o `.env` local).
-- `.env`, `backend/.env`, entornos virtuales, keystores y APK/AAB generados están excluidos por `.gitignore`.
-- `backend/.env.example` y `.env.example` contienen **solo marcadores de posición**.
-- El manifiesto permite HTTP solo para `10.0.2.2`, `127.0.0.1` y `localhost`; cualquier backend remoto debe usar HTTPS.
+**Importante:** la búsqueda y selección local de recetas se realiza en el dispositivo. El reconocimiento visual de ingredientes requiere que el backend esté disponible y configurado.
 
-## Estructura
+## Estado y alcance de la versión
 
-```text
-WHATCANICOOK/
-├─ android/                  Configuración nativa Android e iconos launcher
-├─ assets/
-│  ├─ data/                  Catálogo de ingredientes y 13 recetas verificadas
-│  ├─ icons/                 Icono original dark y adaptive foreground
-│  ├─ images/recipes/        13 fotografías reales locales
-│  ├─ images/splash.png      Recurso splash
-│  └─ logos/                 Logotipo original (SVG/PNG)
-├─ backend/                  Proxy Flask seguro para Gemini y endpoints REST
-├─ docs/                     API, build, fuentes de recetas e imágenes
-├─ legacy/practica_dart/     Proyecto original conservado (no se usa)
-├─ lib/                      Código Flutter (core, models, database, services, providers, screens, widgets)
-├─ releases/                 APK generado para distribución (ignorado por Git)
-├─ test/                     Pruebas Flutter
-└─ tools/                    Generación reproducible de assets
+- El catálogo del repositorio contiene **130 recetas** en `assets/data/recipes.json`.
+- Los ingredientes se cargan desde `assets/data/ingredients.json`.
+- La aplicación móvil está configurada actualmente para Android.
+- El repositorio contiene un backend Flask para los servicios de reconocimiento visual. En el código actual, el backend utiliza Gemini; su clave se configura únicamente en el servidor.
+- No hay un proyecto nativo `ios/` en este repositorio, por lo que el flujo automático genera APK de Android y no IPA de iOS.
+
+## Tecnologías utilizadas
+
+### Aplicación móvil
+- **Flutter y Dart:** interfaz y lógica de la aplicación.
+- **Riverpod:** administración de estado.
+- **SQLite / sqflite:** almacenamiento local.
+- **shared_preferences:** preferencias locales.
+- **image_picker:** selección o captura de imágenes.
+- **http:** comunicación con el backend.
+- **cached_network_image:** carga de imágenes remotas.
+- **url_launcher:** apertura de enlaces externos.
+- **share_plus:** compartir contenido.
+
+### Backend
+- **Python y Flask:** API para el reconocimiento visual.
+- **Gemini:** análisis de imágenes cuando el backend tiene una clave configurada.
+- **python-dotenv:** lectura de variables de entorno.
+- **Flask-CORS:** configuración de solicitudes entre orígenes.
+
+## Requisitos previos
+
+Para desarrollar y compilar la aplicación necesitas:
+
+- Git.
+- Flutter SDK compatible con el rango indicado en `pubspec.yaml`.
+- Dart incluido con Flutter.
+- Android Studio o Android SDK.
+- Un emulador Android o un dispositivo Android con depuración USB habilitada.
+
+Para ejecutar el backend de reconocimiento visual también necesitas:
+
+- Python 3.
+- Las dependencias de `backend/requirements.txt`.
+- Una clave de Gemini configurada localmente en `backend/.env`.
+
+## Instalación y ejecución en Android
+
+Clona el repositorio:
+
+```bash
+git clone https://github.com/josueresendez1607-create/WHATCAINICOOK.git
+cd WHATCAINICOOK
 ```
 
-## Inicio rápido (Windows / PowerShell)
+Instala las dependencias de Flutter:
 
-### 1. Dependencias y calidad
-
-```powershell
+```bash
 flutter pub get
-dart format lib test
+```
+
+Ejecuta el análisis y las pruebas:
+
+```bash
 flutter analyze
 flutter test
 ```
 
-Requiere Flutter 3.47+ / Dart 3.13+ y Android SDK con licencias aceptadas.
+Inicia la aplicación:
 
-Pruebas del backend, con Gemini simulado:
-
-```powershell
-.\backend\.venv\Scripts\python.exe -m unittest discover -s backend -p "test_*.py" -v
+```bash
+flutter run
 ```
 
-### 2. Activar IA
+También puedes descargar el APK más reciente desde [Releases](https://github.com/josueresendez1607-create/WHATCAINICOOK/releases/latest).
+
+## Configurar el backend de reconocimiento visual
+
+La aplicación no contiene la clave de IA. Esta permanece en el backend.
+
+En Windows PowerShell, crea el archivo local de configuración:
 
 ```powershell
-copy .env.example .env
-# Edita .env y pega tu GEMINI_API_KEY real solo en tu máquina.
+Copy-Item backend/.env.example backend/.env
 ```
 
-Backend:
+Edita `backend/.env` y agrega tu clave de Gemini en la variable indicada por el archivo de ejemplo. No subas ese archivo a GitHub.
+
+Instala las dependencias e inicia el servidor:
 
 ```powershell
 cd backend
 python -m venv .venv
-.\.venv\Scripts\activate
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python app.py
 ```
 
-Verificación (no muestra la clave):
+En otra terminal, ejecuta Flutter indicando la dirección del backend:
 
 ```powershell
-curl http://127.0.0.1:5000/api/health
+flutter run --dart-define=WHATCANICOOK_API_BASE_URL=http://127.0.0.1:5000
 ```
 
-Debe devolver `"aiConfigured": true`, `"model": "gemini-3.8-flash"` y los endpoints disponibles.
+Para un emulador Android normalmente se utiliza `http://10.0.2.2:5000`. Para un teléfono físico, utiliza la dirección IP local de la computadora y asegúrate de que ambos dispositivos estén en la misma red.
 
-### 3. Ejecutar la app
+Consulta [docs/API_SETUP.md](docs/API_SETUP.md) para la configuración detallada.
 
-Emulador Android:
+## Compilar la aplicación
 
-```powershell
-flutter run --dart-define=WHATCANICOOK_API_BASE_URL=http://10.0.2.2:5000
+Para generar un APK de producción:
+
+```bash
+flutter build apk --release
 ```
 
-Dispositivo físico en la misma red (sustituye la IP; consulta `ipconfig`):
+El archivo se genera en:
 
-```powershell
-flutter run --dart-define=WHATCANICOOK_API_BASE_URL=http://192.168.1.10:5000
+```text
+build/app/outputs/flutter-apk/app-release.apk
 ```
 
-> El emulador usa `10.0.2.2` para hablar con tu PC. Un dispositivo físico **no** puede usar esa IP. Para producción, publica el backend detrás de HTTPS.
+Para compilar con una dirección específica del backend, agrega el parámetro `--dart-define` correspondiente al comando de compilación. No incluyas claves privadas en ese parámetro.
 
-Si no configuras backend o clave, la app sigue funcionando: muestra un mensaje claro y mantiene disponible la selección manual y el catálogo verificado.
+Más información: [docs/BUILD.md](docs/BUILD.md).
 
-Detalle completo: [docs/API_SETUP.md](docs/API_SETUP.md).
+## Releases automáticos
 
-## Endpoints
+El repositorio incluye un workflow de GitHub Actions que se ejecuta al hacer `push` a `main`. El flujo:
 
-| Método | Ruta | Descripción |
-| --- | --- | --- |
-| `GET` | `/api/health` | Estado, modelo, catálogo y endpoints |
-| `POST` | `/api/vision/ingredients` | Imagen → ingredientes detectados por Gemini |
-| `POST` | `/api/recipes/generate` | Ingredientes + filtros → recetas verificadas seleccionadas |
-| `GET` | `/api/recipes` | Catálogo, con `q`, `category` y `limit` |
-| `GET` | `/api/recipes/{id}` | Detalle de una receta verificada |
+1. Instala Flutter.
+2. Ejecuta `flutter pub get`.
+3. Ejecuta `flutter analyze` y `flutter test`.
+4. Compila el APK en modo release.
+5. Publica el archivo como `WHATCANICOOK.apk` en un nuevo GitHub Release.
 
-La respuesta de `/api/recipes/generate` incluye `mode` (`gemini` o `local`), `selected`, `recipes`, `reasons`, `filledLocally`, `totalCandidates`, `verifiedOnly` y `warning`.
+Enlace permanente para descargar el APK del último Release:
 
-## Generar el APK
+[Descargar WHATCANICOOK.apk](https://github.com/josueresendez1607-create/WHATCAINICOOK/releases/latest/download/WHATCANICOOK.apk)
 
-```powershell
-flutter build apk --release --dart-define=WHATCANICOOK_API_BASE_URL=http://10.0.2.2:5000
-Copy-Item build\app\outputs\flutter-apk\app-release.apk releases\WHATCANICOOK.apk -Force
+También puedes consultar todos los lanzamientos en [GitHub Releases](https://github.com/josueresendez1607-create/WHATCAINICOOK/releases).
+
+El repositorio actualmente está configurado para Android. Para generar un IPA se necesitaría incorporar y mantener el proyecto iOS, además de configurar firma y certificados de Apple en un runner macOS.
+
+## Estructura del repositorio
+
+```text
+WHATCAINICOOK/
+├── .github/
+│   └── workflows/          Automatización de análisis, pruebas y Releases
+├── android/                Configuración nativa de Android
+├── assets/
+│   ├── data/               Catálogos JSON de ingredientes y recetas
+│   ├── icons/              Iconos de la aplicación
+│   ├── images/             Imágenes utilizadas por la app
+│   └── logos/              Logotipos
+├── backend/                API Flask para reconocimiento visual
+├── docs/                   Guías técnicas y fuentes
+├── lib/                    Código Dart de la aplicación
+├── test/                   Pruebas automatizadas de Flutter
+├── tools/                  Herramientas auxiliares
+├── pubspec.yaml            Dependencias y configuración Flutter
+└── README.md               Documentación principal
 ```
 
-Ese APK está orientado al **emulador Android**. Para un dispositivo físico o producción, reconstruye con la IP/localidad o URL HTTPS correcta. El APK se guarda en `releases/WHATCANICOOK.apk` y está ignorado por Git deliberadamente.
+## Fuentes y documentación adicional
 
-Más detalles: [docs/BUILD.md](docs/BUILD.md).
+- [Configuración de la API](docs/API_SETUP.md)
+- [Compilación](docs/BUILD.md)
+- [Fuentes del catálogo de recetas](docs/RECIPE_SOURCES.md)
+- [Fuentes y licencias de imágenes](docs/IMAGE_SOURCES.md)
 
-## Fuentes
+## Seguridad
 
-- Recetas: [docs/RECIPE_SOURCES.md](docs/RECIPE_SOURCES.md)
-- Fotografías y licencias: [docs/IMAGE_SOURCES.md](docs/IMAGE_SOURCES.md)
-- Las fotos son representaciones visuales de Wikimedia Commons; **no fueron verificadas por Gemini** y no alteran los datos oficiales.
-
-## Repositorio
-
-- Remoto: `https://github.com/josueresendez1607-create/WHATCAINICOOK.git`
-- Rama principal: `main`
-- El proyecto original `practica_dart` se conserva en `legacy/practica_dart/` y está excluido del analizador.
+- No subas `.env`, claves de API, keystores ni contraseñas al repositorio.
+- La clave de Gemini debe permanecer únicamente en el backend.
+- Los archivos de entorno de ejemplo deben contener marcadores de posición, nunca credenciales reales.
+- Para servicios remotos de producción, utiliza HTTPS.

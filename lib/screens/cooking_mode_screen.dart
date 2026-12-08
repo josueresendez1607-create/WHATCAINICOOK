@@ -449,7 +449,7 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
   void _toggleStepCompleted(int step) {
     final s = _session;
     if (s == null) return;
-    final set = {...s.completedSteps};
+    final Set<int> set = <int>{...s.completedSteps};
     if (set.contains(step)) {
       set.remove(step);
     } else {
@@ -466,7 +466,7 @@ class _CookingModeScreenState extends ConsumerState<CookingModeScreen>
   void _toggleIngredient(int index) {
     final s = _session;
     if (s == null) return;
-    final set = {...s.preparedIngredients};
+    final Set<int> set = <int>{...s.preparedIngredients};
     if (set.contains(index)) {
       set.remove(index);
     } else {

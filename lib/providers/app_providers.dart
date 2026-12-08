@@ -33,6 +33,20 @@ final recipeGenerationServiceProvider = Provider(
   (ref) => RecipeGenerationService(cache: ref.read(aiCacheRepositoryProvider)),
 );
 
+/// IDs de recetas mostradas en la última generación para evitar repeticiones inmediatas.
+final lastGeneratedRecipeIdsProvider =
+    NotifierProvider<LastGeneratedRecipeIdsNotifier, List<String>>(
+      LastGeneratedRecipeIdsNotifier.new,
+    );
+
+class LastGeneratedRecipeIdsNotifier extends Notifier<List<String>> {
+  @override
+  List<String> build() => const [];
+
+  void setIds(List<String> ids) => state = List.unmodifiable(ids);
+  void clear() => state = const [];
+}
+
 /// Categoría solicitada desde Home. RecipesScreen la consume y la limpia.
 final exploreCategoryProvider =
     NotifierProvider<ExploreCategoryNotifier, String?>(

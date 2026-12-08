@@ -1,222 +1,250 @@
 # WHATCANICOOK
 
-**Descubre qué puedes cocinar con los ingredientes que ya tienes.**
-
-WHATCANICOOK es una aplicación móvil desarrollada con Flutter y Dart que ayuda a descubrir recetas a partir de los ingredientes disponibles en casa. Su objetivo es reducir la dificultad de decidir qué cocinar, aprovechar mejor los alimentos y ofrecer recetas consultables desde un catálogo local.
-
-La aplicación utiliza una interfaz **Dark Premium**, con tonos grafito y acentos dorados.
+WHATCANICOOK es una aplicación móvil desarrollada con Flutter y Dart que ayuda a descubrir qué cocinar a partir de los ingredientes disponibles. La app está orientada a uso práctico: permite reconocer ingredientes desde una foto, confirmarlos manualmente y consultar recetas compatibles de un catálogo local verificado.
 
 ## Galería promocional
 
-Conoce las principales ideas y funciones de WHATCANICOOK a través de estos diseños promocionales.
-
 <p align="center">
-  <img src="imagen1.png" alt="WHATCANICOOK - Presentación de la aplicación" width="260" />
-  <img src="imagen2.png" alt="WHATCANICOOK - Escaneo de ingredientes con IA" width="260" />
-  <img src="imagen3.png" alt="WHATCANICOOK - Exploración de recetas" width="260" />
-</p>
-<p align="center">
-  <img src="imagen4.png" alt="WHATCANICOOK - Detalle y preparación de recetas" width="260" />
-  <img src="imagen5.png" alt="WHATCANICOOK - Selección de ingredientes" width="260" />
-  <img src="imagen6.png" alt="WHATCANICOOK - Promoción de la aplicación" width="260" />
+  <img src="imagen1.png" alt="WHATCANICOOK - Pantalla promocional 1" width="260" />
+  <img src="imagen2.png" alt="WHATCANICOOK - Pantalla promocional 2" width="260" />
+  <img src="imagen3.png" alt="WHATCANICOOK - Pantalla promocional 3" width="260" />
 </p>
 
-## ¿Por qué se desarrolló?
+<p align="center">
+  <img src="imagen4.png" alt="WHATCANICOOK - Pantalla promocional 4" width="260" />
+  <img src="imagen5.png" alt="WHATCANICOOK - Pantalla promocional 5" width="260" />
+  <img src="imagen6.png" alt="WHATCANICOOK - Pantalla promocional 6" width="260" />
+</p>
 
-La idea surge de una situación cotidiana: tener ingredientes en casa y no saber qué preparar con ellos. En lugar de depender de búsquedas manuales o de recetas inventadas, WHATCANICOOK permite registrar los ingredientes disponibles y encontrar coincidencias dentro de un catálogo de recetas verificadas.
+## Qué es WHATCANICOOK
 
-## Funcionalidades
+WHATCANICOOK es una app de recetas con interfaz en español y diseño visual oscuro (estilo Dark Premium en tonos grafito y dorado). Su objetivo es reducir la duda diaria de "¿qué puedo cocinar?" usando ingredientes reales que el usuario tiene a la mano.
 
-- Escaneo de ingredientes mediante cámara o galería, con reconocimiento visual a través del backend de IA cuando está configurado.
-- Captura y edición manual de ingredientes.
-- Catálogo local de ingredientes y recetas.
-- Búsqueda de recetas compatibles según los ingredientes seleccionados.
-- Priorización de resultados por coincidencia de ingredientes.
-- Consulta de ingredientes faltantes, preparación y pasos de cada receta.
-- Favoritos e historial guardados localmente.
-- Imágenes de recetas y acceso a sus fuentes.
-- Funcionamiento del catálogo y de la búsqueda local sin conexión al backend.
+## Por qué se desarrolló
 
-**Importante:** la búsqueda y selección local de recetas se realiza en el dispositivo. El reconocimiento visual de ingredientes requiere que el backend esté disponible y configurado.
+La aplicación se desarrolló como un proyecto práctico para resolver un problema cotidiano: muchas personas tienen ingredientes disponibles, pero no saben qué receta preparar con ellos. WHATCANICOOK combina una experiencia móvil simple con un catálogo de recetas verificadas y un apoyo opcional de IA para reconocer ingredientes desde imágenes.
 
-## Estado y alcance de la versión
+## Problema que resuelve
 
-- El catálogo del repositorio contiene **130 recetas** en `assets/data/recipes.json`.
-- Los ingredientes se cargan desde `assets/data/ingredients.json`.
-- La aplicación móvil está configurada actualmente para Android.
-- El repositorio contiene un backend Flask para los servicios de reconocimiento visual. En el código actual, el backend utiliza Gemini; su clave se configura únicamente en el servidor.
-- No hay un proyecto nativo `ios/` en este repositorio, por lo que el flujo automático genera APK de Android y no IPA de iOS.
+- Aprovechar ingredientes disponibles antes de que se desperdicien.
+- Facilitar la búsqueda de recetas sin depender de escribir consultas complejas.
+- Ofrecer sugerencias basadas en coincidencias reales con un catálogo local.
+- Permitir confirmar manualmente los ingredientes detectados por IA antes de usarlos.
+
+## Principales funcionalidades
+
+- **Reconocimiento visual de ingredientes por foto** (cámara o galería) mediante el backend Flask y Groq, cuando el backend está configurado.
+- **Confirmación manual de ingredientes detectados**: el usuario puede revisar, editar, quitar o agregar ingredientes antes de continuar.
+- **Catálogo local de recetas verificadas** incluido en la app (`assets/data/recipes.json`).
+- **Búsqueda local de recetas por ingredientes disponibles** usando `RecipeMatcher` (sin depender de conexión para la búsqueda en el catálogo local).
+- **Detalle de receta** con ingredientes, pasos, tiempos, porciones, dificultad e imagen.
+- **Imágenes asociadas a recetas** (locales/remotas según el catálogo).
+- **Favoritos** y **historial** con persistencia local.
+- **Persistencia local** de datos de la app mediante SQLite (`sqflite`).
+- **Configuración del backend** desde la app (URL del servidor) sin exponer claves API.
+
+## Cómo funciona el reconocimiento de ingredientes
+
+1. El usuario toma una foto o selecciona una imagen desde la galería.
+2. La app envía la imagen al endpoint `POST /api/vision/ingredients` del backend Flask.
+3. El backend usa la API de Groq (modelo configurable por `GROQ_MODEL`) para analizar la imagen y devolver ingredientes detectados en formato JSON.
+4. La app muestra los ingredientes detectados como sugerencias.
+5. El usuario confirma, corrige o agrega ingredientes manualmente antes de buscar recetas.
+
+Notas importantes:
+- La clave `GROQ_API_KEY` se configura **solo en el backend** (`backend/.env`) y nunca en la app Flutter.
+- Si el backend no está configurado o no hay conexión, el usuario puede seguir agregando ingredientes manualmente.
+- La IA puede cometer errores; por eso la confirmación manual es parte del flujo.
+
+## Cómo funciona el catálogo de recetas
+
+- El catálogo verificado está en `assets/data/recipes.json`.
+- El catálogo de ingredientes canónicos está en `assets/data/ingredients.json`.
+- Estado actual del catálogo en este repositorio: **130 recetas verificadas** y **89 ingredientes canónicos**.
+- La búsqueda/generación de sugerencias en el flujo normal de la app se realiza localmente con `RecipeMatcher`, comparando ingredientes disponibles con el catálogo local.
+- La generación local no depende de Groq ni de servicios externos para mostrar recetas del catálogo.
+- El backend también expone endpoints de recetas (`/api/recipes`, `/api/recipes/<id>`) y un endpoint de generación (`/api/recipes/generate`) como servicio del backend; el flujo normal de la app usa el catálogo local.
 
 ## Tecnologías utilizadas
 
-### Aplicación móvil
-- **Flutter y Dart:** interfaz y lógica de la aplicación.
-- **Riverpod:** administración de estado.
-- **SQLite / sqflite:** almacenamiento local.
-- **shared_preferences:** preferencias locales.
-- **image_picker:** selección o captura de imágenes.
-- **http:** comunicación con el backend.
-- **cached_network_image:** carga de imágenes remotas.
-- **url_launcher:** apertura de enlaces externos.
-- **share_plus:** compartir contenido.
-
-### Backend
-- **Python y Flask:** API para el reconocimiento visual.
-- **Gemini:** análisis de imágenes cuando el backend tiene una clave configurada.
-- **python-dotenv:** lectura de variables de entorno.
-- **Flask-CORS:** configuración de solicitudes entre orígenes.
+- **Frontend móvil:** Flutter, Dart
+- **Estado/navegación/utilidades:** Riverpod, GoRouter, Google Fonts, SharedPreferences, HTTP
+- **Persistencia local:** SQLite (`sqflite`, `path`)
+- **Backend:** Python, Flask, Flask-CORS, python-dotenv, requests
+- **IA (visión):** Groq API (solo en backend)
+- **Pruebas:** `flutter_test` (Flutter) y `unittest` (Python)
+- **CI/CD:** GitHub Actions (build/test/release Android)
 
 ## Requisitos previos
 
-Para desarrollar y compilar la aplicación necesitas:
+- Flutter SDK compatible con el proyecto (Dart SDK `^3.13.5`, ver `pubspec.yaml`).
+- Android SDK / Android Studio para compilar APK Android.
+- Python 3.10+ (recomendado) para ejecutar el backend.
+- Una clave de Groq para habilitar el reconocimiento visual por foto (opcional para usar el catálogo local).
 
-- Git.
-- Flutter SDK compatible con el rango indicado en `pubspec.yaml`.
-- Dart incluido con Flutter.
-- Android Studio o Android SDK.
-- Un emulador Android o un dispositivo Android con depuración USB habilitada.
+## Instalación de Flutter
 
-Para ejecutar el backend de reconocimiento visual también necesitas:
-
-- Python 3.
-- Las dependencias de `backend/requirements.txt`.
-- Una clave de Gemini configurada localmente en `backend/.env`.
-
-## Instalación y ejecución en Android
-
-Clona el repositorio:
+1. Instala Flutter siguiendo la documentación oficial: https://docs.flutter.dev/get-started/install
+2. Verifica la instalación:
 
 ```bash
-git clone https://github.com/josueresendez1607-create/WHATCAINICOOK.git
-cd WHATCAINICOOK
+flutter --version
+flutter doctor
 ```
 
-Instala las dependencias de Flutter:
+3. Instala dependencias del proyecto:
 
 ```bash
 flutter pub get
 ```
 
-Ejecuta el análisis y las pruebas:
+## Configuración del backend
+
+1. Entra a la carpeta del backend e instala dependencias:
 
 ```bash
-flutter analyze
-flutter test
+cd backend
+python -m venv .venv
 ```
 
-Inicia la aplicación:
+En Windows (PowerShell):
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+2. Crea tu archivo local `.env` a partir del ejemplo:
+
+```bash
+copy .env.example .env
+```
+
+(en Linux/macOS: `cp .env.example .env`)
+
+## Configuración segura de Groq
+
+Edita `backend/.env` y configura tu clave local:
+
+```env
+GROQ_API_KEY=TU_CLAVE_LOCAL_DE_GROQ
+GROQ_MODEL=meta-llama/llama-4-scout-17b-16e-instruct
+CORS_ORIGINS=*
+PORT=5000
+FLASK_DEBUG=0
+```
+
+Recomendaciones de seguridad:
+- **No** subas `backend/.env` a GitHub.
+- **No** pongas la clave en el código Dart/Flutter.
+- **No** compartas claves en capturas, commits o issues.
+- `backend/.env.example` debe contener solo marcadores de posición.
+
+## Cómo ejecutar la aplicación
+
+### 1. Iniciar backend (opcional, necesario para reconocimiento por foto)
+
+Desde `backend/` con el entorno virtual activo:
+
+```bash
+python app.py
+```
+
+El backend se inicia por defecto en `http://localhost:5000`.
+
+### 2. Ejecutar Flutter
+
+Desde la raíz del proyecto:
 
 ```bash
 flutter run
 ```
 
-También puedes descargar el APK más reciente desde [Releases](https://github.com/josueresendez1607-create/WHATCAINICOOK/releases/latest).
+Si usas un dispositivo físico, configura en la app la URL del backend accesible desde ese dispositivo (por ejemplo la IP local de tu PC).
 
-## Configurar el backend de reconocimiento visual
+## Cómo ejecutar las pruebas
 
-La aplicación no contiene la clave de IA. Esta permanece en el backend.
+### Flutter
 
-En Windows PowerShell, crea el archivo local de configuración:
-
-```powershell
-Copy-Item backend/.env.example backend/.env
+```bash
+flutter pub get
+flutter analyze
+flutter test
 ```
 
-Edita `backend/.env` y agrega tu clave de Gemini en la variable indicada por el archivo de ejemplo. No subas ese archivo a GitHub.
+### Backend (Python)
 
-Instala las dependencias e inicia el servidor:
+Desde la raíz del proyecto (o desde `backend/` ajustando rutas), con el entorno del backend disponible:
 
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python app.py
+```bash
+python -m unittest discover -s backend -p "test_*.py"
 ```
 
-En otra terminal, ejecuta Flutter indicando la dirección del backend:
-
-```powershell
-flutter run --dart-define=WHATCANICOOK_API_BASE_URL=http://127.0.0.1:5000
-```
-
-Para un emulador Android normalmente se utiliza `http://10.0.2.2:5000`. Para un teléfono físico, utiliza la dirección IP local de la computadora y asegúrate de que ambos dispositivos estén en la misma red.
-
-Consulta [docs/API_SETUP.md](docs/API_SETUP.md) para la configuración detallada.
-
-## Compilar la aplicación
-
-Para generar un APK de producción:
+## Cómo compilar el APK
 
 ```bash
 flutter build apk --release
 ```
 
-El archivo se genera en:
+El APK generado por Flutter queda en:
 
-```text
-build/app/outputs/flutter-apk/app-release.apk
-```
+`build/app/outputs/flutter-apk/app-release.apk`
 
-Para compilar con una dirección específica del backend, agrega el parámetro `--dart-define` correspondiente al comando de compilación. No incluyas claves privadas en ese parámetro.
+## Cómo funciona GitHub Actions
 
-Más información: [docs/BUILD.md](docs/BUILD.md).
+El workflow `.github/workflows/android-release.yml` se ejecuta en pushes a `main` (y también manualmente con `workflow_dispatch`). El pipeline:
 
-## Releases automáticos
-
-El repositorio incluye un workflow de GitHub Actions que se ejecuta al hacer `push` a `main`. El flujo:
-
-1. Instala Flutter.
+1. Configura Java y Flutter.
 2. Ejecuta `flutter pub get`.
-3. Ejecuta `flutter analyze` y `flutter test`.
-4. Compila el APK en modo release.
-5. Publica el archivo como `WHATCANICOOK.apk` en un nuevo GitHub Release.
+3. Ejecuta `flutter analyze`.
+4. Ejecuta `flutter test`.
+5. Compila el APK release (`flutter build apk --release`).
+6. Renombra el APK a `WHATCANICOOK.apk`.
+7. Publica/actualiza un GitHub Release y adjunta el APK.
 
-Enlace permanente para descargar el APK del último Release:
+Si falla el análisis, las pruebas o la compilación, no se publica un release válido.
+
+## Cómo descargar la última versión
+
+Descarga directa del último release:
 
 [Descargar WHATCANICOOK.apk](https://github.com/josueresendez1607-create/WHATCAINICOOK/releases/latest/download/WHATCANICOOK.apk)
 
-También puedes consultar todos los lanzamientos en [GitHub Releases](https://github.com/josueresendez1607-create/WHATCAINICOOK/releases).
+También puedes ver todos los releases en:
+https://github.com/josueresendez1607-create/WHATCAINICOOK/releases
 
-El repositorio actualmente está configurado para Android. Para generar un IPA se necesitaría incorporar y mantener el proyecto iOS, además de configurar firma y certificados de Apple en un runner macOS.
-
-## Estructura del repositorio
+## Estructura de carpetas
 
 ```text
-WHATCAINICOOK/
-├── .github/
-│   └── workflows/          Automatización de análisis, pruebas y Releases
-├── android/                Configuración nativa de Android
+WHATCANICOOK/
+├── android/                  # Configuración/proyecto Android
 ├── assets/
-│   ├── data/               Catálogos JSON de ingredientes y recetas
-│   ├── icons/              Iconos de la aplicación
-│   ├── images/             Imágenes utilizadas por la app
-│   └── logos/              Logotipos
-├── backend/                API Flask para reconocimiento visual
-├── docs/                   Guías técnicas y fuentes
-├── imagen1.png             Material promocional
-├── imagen2.png             Material promocional
-├── imagen3.png             Material promocional
-├── imagen4.png             Material promocional
-├── imagen5.png             Material promocional
-├── imagen6.png             Material promocional
-├── lib/                    Código Dart de la aplicación
-├── test/                   Pruebas automatizadas de Flutter
-├── tools/                  Herramientas auxiliares
-├── pubspec.yaml            Dependencias y configuración Flutter
-└── README.md               Documentación principal
+│   ├── data/                 # Catálogo local (recipes.json, ingredients.json)
+│   ├── icon/                 # Iconos de la app
+│   └── images/               # Imágenes de recetas/recursos
+├── backend/                  # API Flask (visión, recetas, utilidades)
+│   ├── app.py
+│   ├── requirements.txt
+│   ├── .env.example
+│   └── test_app.py
+├── lib/                      # Código Flutter (UI, modelos, servicios, providers)
+├── test/                     # Pruebas Flutter
+├── docs/                     # Documentación del proyecto
+├── .github/workflows/        # CI/CD (GitHub Actions)
+├── imagen1.png ... imagen6.png
+├── pubspec.yaml
+└── README.md
 ```
 
-## Fuentes y documentación adicional
+## Fuentes de información y documentación
 
-- [Configuración de la API](docs/API_SETUP.md)
-- [Compilación](docs/BUILD.md)
-- [Fuentes del catálogo de recetas](docs/RECIPE_SOURCES.md)
-- [Fuentes y licencias de imágenes](docs/IMAGE_SOURCES.md)
+- Flutter: https://docs.flutter.dev/
+- Dart: https://dart.dev/guides
+- Flask: https://flask.palletsprojects.com/
+- Groq API Docs: https://console.groq.com/docs
+- GitHub Actions: https://docs.github.com/actions
+- GitHub Releases: https://docs.github.com/repositories/releasing-projects-on-github
 
-## Seguridad
+## Nota sobre iOS
 
-- No subas `.env`, claves de API, keystores ni contraseñas al repositorio.
-- La clave de Gemini debe permanecer únicamente en el backend.
-- Los archivos de entorno de ejemplo deben contener marcadores de posición, nunca credenciales reales.
-- Para servicios remotos de producción, utiliza HTTPS.
+Este repositorio está configurado y automatizado para generar **APK Android**. No se afirma generación de IPA iOS porque eso requiere configuración/proyecto iOS válido y entorno/certificados de Apple (macOS/Xcode) que no forman parte de este flujo automatizado.

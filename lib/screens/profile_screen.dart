@@ -5,7 +5,7 @@ import 'package:whatcanicook/core/theme.dart';
 import 'package:whatcanicook/models/user_profile.dart';
 import 'package:whatcanicook/providers/app_providers.dart';
 import 'package:whatcanicook/widgets/app_logo.dart';
-import 'package:whatcanicook/widgets/preference_toggle.dart';
+
 import 'package:whatcanicook/widgets/section_header.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -73,7 +73,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                         const SizedBox(height: 3),
                         const Text(
-                          'Preferencias guardadas localmente',
+                          'Guardado en este dispositivo',
                           style: TextStyle(
                             fontSize: 11,
                             color: AppColors.textSecondary,
@@ -118,60 +118,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   icon: const Icon(Icons.save_outlined, size: 18),
                   label: const Text('Guardar nombre'),
                 ),
-              ),
-              const SizedBox(height: 24),
-
-              const SectionHeader(
-                title: 'Preferencias alimenticias',
-                subtitle:
-                    'Se aplican al ordenar y filtrar recetas verificadas.',
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: Column(
-                  children: [
-                    PreferenceToggle(
-                      icon: Icons.eco_outlined,
-                      title: 'Vegetariano',
-                      subtitle: 'Prioriza recetas sin carne ni pescado.',
-                      value: profile.vegetarian,
-                      onChanged: (value) =>
-                          _save(profile.copyWith(vegetarian: value)),
-                    ),
-                    const Divider(height: 1),
-                    PreferenceToggle(
-                      icon: Icons.grain_outlined,
-                      title: 'Sin gluten',
-                      subtitle: 'Evita ingredientes con gluten conocido.',
-                      value: profile.glutenFree,
-                      onChanged: (value) =>
-                          _save(profile.copyWith(glutenFree: value)),
-                    ),
-                    const Divider(height: 1),
-                    PreferenceToggle(
-                      icon: Icons.fitness_center_outlined,
-                      title: 'Alto en proteínas',
-                      subtitle: 'Prefiere recetas con más proteína.',
-                      value: profile.highProtein,
-                      onChanged: (value) =>
-                          _save(profile.copyWith(highProtein: value)),
-                    ),
-                    const Divider(height: 1),
-                    PreferenceToggle(
-                      icon: Icons.local_fire_department_outlined,
-                      title: 'Bajo en calorías',
-                      subtitle: 'Prioriza opciones ligeras.',
-                      value: profile.lowCalorie,
-                      onChanged: (value) =>
-                          _save(profile.copyWith(lowCalorie: value)),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Estas preferencias no son recomendaciones médicas.',
-                style: TextStyle(fontSize: 10, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 24),
 

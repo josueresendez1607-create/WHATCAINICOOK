@@ -82,6 +82,7 @@ class DetectedIngredient {
     this.quantity,
     this.unit,
     this.category,
+    this.uncertain = false,
   });
 
   final String name;
@@ -90,16 +91,30 @@ class DetectedIngredient {
   final String? quantity;
   final String? unit;
   final String? category;
+  final bool uncertain;
 
   factory DetectedIngredient.fromJson(Map<String, dynamic> json) {
     final rawConfidence = json['confidence'];
+    final confidence = rawConfidence is num
+        ? rawConfidence.toDouble().clamp(0.0, 1.0)
+        : null;
+    final uncertainRaw = json['uncertain'];
+    final uncertain =
+        uncertainRaw == true || (confidence != null && confidence < 0.55);
+    String? asString(dynamic v) {
+      if (v == null) return null;
+      final s = v.toString().trim();
+      return s.isEmpty ? null : s;
+    }
+
     return DetectedIngredient(
-      name: json['name'] as String? ?? '',
-      key: json['key'] as String?,
-      confidence: rawConfidence is num ? rawConfidence.toDouble() : null,
-      quantity: json['quantity'] as String?,
-      unit: json['unit'] as String?,
-      category: json['category'] as String?,
+      name: asString(json['name']) ?? '',
+      key: asString(json['key']),
+      confidence: confidence,
+      quantity: asString(json['quantity']),
+      unit: asString(json['unit']),
+      category: asString(json['category']),
+      uncertain: uncertain,
     );
   }
 
@@ -110,6 +125,7 @@ class DetectedIngredient {
     'quantity': quantity,
     'unit': unit,
     'category': category,
+    'uncertain': uncertain,
   };
 
   Ingredient toIngredient() => Ingredient(

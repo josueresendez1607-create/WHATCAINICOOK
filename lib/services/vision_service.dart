@@ -42,16 +42,21 @@ class VisionService {
   static final Map<String, Future<AppResult<VisionAnalysis>>> _inFlight =
       <String, Future<AppResult<VisionAnalysis>>>{};
   static DateTime? _cooldownUntil;
+  static String? _cooldownMessage;
 
   bool get isConfigured => _baseUrl.isNotEmpty;
 
   static bool get _inCooldown =>
       _cooldownUntil != null && DateTime.now().isBefore(_cooldownUntil!);
 
-  static void _setCooldown([Duration duration = const Duration(seconds: 90)]) {
+  static void _setCooldown({
+    Duration duration = const Duration(seconds: 90),
+    String? message,
+  }) {
     final until = DateTime.now().add(duration);
     if (_cooldownUntil == null || until.isAfter(_cooldownUntil!)) {
       _cooldownUntil = until;
+      _cooldownMessage = message;
     }
   }
 
@@ -84,6 +89,15 @@ class VisionService {
     } catch (_) {
       return const AppFailure('No se pudo leer la imagen seleccionada.');
     }
+    if (bytes.isEmpty) {
+      return const AppFailure('La imagen está vacía o no se pudo leer.');
+    }
+    const maxBytes = 12 * 1024 * 1024;
+    if (bytes.length > maxBytes) {
+      return const AppFailure(
+        'La imagen supera el límite de 12 MB. Elige una imagen más ligera.',
+      );
+    }
 
     final key = _fingerprint(bytes);
     final cached = _cache[key];
@@ -108,9 +122,10 @@ class VisionService {
     }
 
     if (_inCooldown) {
-      return const AppFailure(
-        'Se alcanzó el límite gratuito del servicio de IA. '
-        'Intenta de nuevo más tarde o agrega ingredientes manualmente.',
+      return AppFailure(
+        _cooldownMessage ??
+            'El servicio de IA alcanzó un límite temporal. '
+                'Espera un momento antes de volver a intentar o agrega ingredientes manualmente.',
       );
     }
 
@@ -137,21 +152,35 @@ class VisionService {
           http.MultipartFile.fromBytes('image', bytes, filename: 'photo.jpg'),
         );
 
-      final streamed = await request.send().timeout(
-        const Duration(seconds: 45),
-      );
+      final streamed = await _client
+          .send(request)
+          .timeout(const Duration(seconds: 45));
       final response = await http.Response.fromStream(streamed);
       if (response.statusCode != 200) {
         String? serverMessage;
         int? upstreamStatus;
+        String? errorType;
         try {
           final body = jsonDecode(response.body) as Map<String, dynamic>;
           serverMessage = body['error'] as String?;
+          errorType = body['error_type']?.toString();
           final up = body['upstream_status'];
           if (up is num) upstreamStatus = up.toInt();
         } catch (_) {}
-        if (response.statusCode == 429 || upstreamStatus == 429) {
-          _setCooldown();
+        final isRateLimit =
+            response.statusCode == 429 ||
+            upstreamStatus == 429 ||
+            errorType == 'rate_limit' ||
+            errorType == 'insufficient_quota';
+        if (isRateLimit) {
+          final isQuota = errorType == 'insufficient_quota';
+          _setCooldown(
+            duration: isQuota ? const Duration(minutes: 10) : const Duration(seconds: 90),
+            message: serverMessage ??
+                (isQuota
+                    ? 'La cuota del servicio de IA está agotada o no disponible. Espera el restablecimiento de la cuota o revisa el plan de Groq en el servidor.'
+                    : 'El servicio de IA alcanzó un límite temporal de solicitudes. Espera un momento antes de volver a intentar.'),
+          );
         }
         return AppFailure(
           serverMessage ??
@@ -160,16 +189,31 @@ class VisionService {
         );
       }
 
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-      final items = (decoded['ingredients'] as List<dynamic>? ?? const [])
-          .whereType<Map<String, dynamic>>()
-          .map(DetectedIngredient.fromJson)
+      final dynamic decodedRaw;
+      try {
+        decodedRaw = jsonDecode(response.body);
+      } catch (_) {
+        return const AppFailure(
+          'La respuesta del servicio de IA no tuvo el formato esperado. Intenta de nuevo con otra foto.',
+        );
+      }
+      if (decodedRaw is! Map) {
+        return const AppFailure(
+          'La respuesta del servicio de IA no tuvo el formato esperado. Intenta de nuevo con otra foto.',
+        );
+      }
+      final decoded = Map<String, dynamic>.from(decodedRaw);
+      final rawItems = decoded['ingredients'];
+      final items = (rawItems is List ? rawItems : const [])
+          .whereType<Map>()
+          .map((e) => DetectedIngredient.fromJson(Map<String, dynamic>.from(e)))
+          .where((e) => e.name.trim().isNotEmpty)
           .toList();
 
       final analysis = VisionAnalysis(
         ingredients: items,
-        model: decoded['model'] as String? ?? 'desconocido',
-        warning: decoded['warning'] as String?,
+        model: decoded['model']?.toString() ?? 'desconocido',
+        warning: decoded['warning']?.toString(),
       );
       _cache[key] = analysis;
       try {
@@ -188,6 +232,8 @@ class VisionService {
                     'quantity': e.quantity,
                     'unit': e.unit,
                     'category': e.category,
+                    'key': e.key,
+                    'uncertain': e.uncertain,
                   },
                 )
                 .toList(),
@@ -195,20 +241,25 @@ class VisionService {
         );
       } catch (_) {}
       return AppSuccess(analysis);
+    } on TimeoutException {
+      return const AppFailure(
+        'El servicio de IA tard? demasiado en responder. '
+        'Intenta de nuevo manualmente o agrega ingredientes manualmente.',
+      );
     } on SocketException {
       return const AppFailure(
         'No se pudo conectar con el servicio de IA. '
-        'Puedes agregar ingredientes manualmente.',
+        'Verifica la URL del backend, tu conexi?n y que el servidor est? activo.',
       );
     } on http.ClientException {
       return const AppFailure(
         'No se pudo conectar con el servicio de IA. '
-        'Puedes agregar ingredientes manualmente.',
+        'Verifica la URL del backend y la conexi?n de red.',
       );
     } catch (_) {
       return const AppFailure(
         'No se pudo analizar la foto en este momento. '
-        'Puedes agregar ingredientes manualmente.',
+        'Puedes intentarlo de nuevo o agregar ingredientes manualmente.',
       );
     }
   }

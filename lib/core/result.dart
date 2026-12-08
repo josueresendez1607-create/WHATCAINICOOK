@@ -19,7 +19,14 @@ final class AppSuccess<T> extends AppResult<T> {
 }
 
 final class AppFailure<T> extends AppResult<T> {
-  const AppFailure(this.message, {this.exception});
+  const AppFailure(
+    this.message, {
+    this.exception,
+    this.statusCode,
+    this.errorType,
+  });
   final String message;
   final Object? exception;
+  final int? statusCode;
+  final String? errorType;
 }

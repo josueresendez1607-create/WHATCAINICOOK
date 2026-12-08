@@ -1,76 +1,1047 @@
 {
   "version": 1,
   "categories": [
-    { "id": "carnes", "label": "Carnes" },
-    { "id": "verduras", "label": "Verduras" },
-    { "id": "frutas", "label": "Frutas" },
-    { "id": "lacteos", "label": "Lácteos" },
-    { "id": "cereales", "label": "Cereales" },
-    { "id": "legumbres", "label": "Legumbres" },
-    { "id": "condimentos", "label": "Condimentos" },
-    { "id": "otros", "label": "Otros" }
+    {
+      "id": "carnes",
+      "label": "Carnes"
+    },
+    {
+      "id": "verduras",
+      "label": "Verduras"
+    },
+    {
+      "id": "frutas",
+      "label": "Frutas"
+    },
+    {
+      "id": "lacteos",
+      "label": "Lácteos"
+    },
+    {
+      "id": "cereales",
+      "label": "Cereales"
+    },
+    {
+      "id": "legumbres",
+      "label": "Legumbres"
+    },
+    {
+      "id": "condimentos",
+      "label": "Condimentos"
+    },
+    {
+      "id": "otros",
+      "label": "Otros"
+    }
   ],
   "ingredients": [
-    { "key": "tomate", "name": "Tomate", "category": "verduras", "aliases": ["tomate", "tomates", "tomato", "tomatoes", "jitomate"] },
-    { "key": "tomate_estofado", "name": "Tomate estofado en lata", "category": "verduras", "aliases": ["tomate estofado", "tomates estofados", "stewed tomatoes"] },
-    { "key": "tomate_dados", "name": "Tomate en cubos en lata", "category": "verduras", "aliases": ["tomate en cubos", "tomates en cubos", "diced tomatoes", "tomate picado en lata"] },
-    { "key": "cebolla", "name": "Cebolla", "category": "verduras", "aliases": ["cebolla", "cebollas", "onion", "onions"] },
-    { "key": "cebollin", "name": "Cebollín", "category": "verduras", "aliases": ["cebollin", "cebollín", "cebolla verde", "scallion", "green onion", "wild onion"] },
-    { "key": "ajo", "name": "Ajo", "category": "verduras", "aliases": ["ajo", "ajos", "garlic", "garlic cloves"] },
-    { "key": "papa", "name": "Papa", "category": "verduras", "aliases": ["papa", "papas", "patata", "patatas", "potato", "potatoes", "red potatoes", "petite red potatoes"] },
-    { "key": "papa_dulce", "name": "Papa dulce / Batata", "category": "verduras", "aliases": ["papa dulce", "batata", "camote", "sweet potato", "sweet potatoes"] },
-    { "key": "zanahoria", "name": "Zanahoria", "category": "verduras", "aliases": ["zanahoria", "zanahorias", "carrot", "carrots"] },
-    { "key": "apio", "name": "Apio", "category": "verduras", "aliases": ["apio", "celery", "celery stalks"] },
-    { "key": "lechuga", "name": "Lechuga", "category": "verduras", "aliases": ["lechuga", "lettuce"] },
-    { "key": "col_rizada", "name": "Col rizada / Kale", "category": "verduras", "aliases": ["col rizada", "kale", "italian kale", "fresh kale"] },
-    { "key": "espinaca", "name": "Espinaca", "category": "verduras", "aliases": ["espinaca", "espinacas", "spinach", "frozen spinach"] },
-    { "key": "pimiento", "name": "Pimiento / Chiltoma", "category": "verduras", "aliases": ["pimiento", "pimientos", "chiltoma", "bell pepper", "green pepper", "red pepper", "bell peppers"] },
-    { "key": "jalapeno", "name": "Jalapeño", "category": "verduras", "aliases": ["jalapeno", "jalapeño", "jalapenos", "jalapeños"] },
-    { "key": "calabacin", "name": "Calabacín", "category": "verduras", "aliases": ["calabacin", "calabacín", "zucchini", "courgette"] },
-    { "key": "maiz", "name": "Maíz / Elote", "category": "verduras", "aliases": ["maiz", "maíz", "elote", "corn", "whole-kernel corn", "canned corn"] },
-    { "key": "guisante", "name": "Arveja / Guisante", "category": "verduras", "aliases": ["arveja", "guisante", "guisantes", "peas", "green peas"] },
-    { "key": "judia_verde", "name": "Judía verde / Ejote", "category": "verduras", "aliases": ["judia verde", "judía verde", "ejote", "green bean", "green beans"] },
-    { "key": "aguacate", "name": "Aguacate", "category": "frutas", "aliases": ["aguacate", "aguacates", "palta", "avocado", "ripe avocado"] },
-    { "key": "limon", "name": "Limón", "category": "frutas", "aliases": ["limon", "limón", "lime", "limes", "lemon"] },
-    { "key": "manzana", "name": "Manzana", "category": "frutas", "aliases": ["manzana", "apple", "apples"] },
-    { "key": "naranja", "name": "Naranja", "category": "frutas", "aliases": ["naranja", "orange", "oranges"] },
-    { "key": "platanodulce", "name": "Plátano maduro", "category": "frutas", "aliases": ["platano maduro", "plátano maduro", "banana"] },
-    { "key": "pollo", "name": "Pollo", "category": "carnes", "aliases": ["pollo", "chicken", "chicken pieces", "chicken tenderloin", "chicken breast"] },
-    { "key": "carne_molida", "name": "Carne molida", "category": "carnes", "aliases": ["carne molida", "carne picada", "ground beef", "lean ground beef"] },
-    { "key": "jamon", "name": "Jamón", "category": "carnes", "aliases": ["jamon", "jamón", "ham", "diced ham"] },
-    { "key": "huevo", "name": "Huevo", "category": "otros", "aliases": ["huevo", "huevos", "egg", "eggs", "egg whites", "clara de huevo"] },
-    { "key": "queso", "name": "Queso rallado", "category": "lacteos", "aliases": ["queso", "queso rallado", "cheese", "shredded cheese", "monterey jack", "cheddar"] },
-    { "key": "leche", "name": "Leche", "category": "lacteos", "aliases": ["leche", "milk", "non-fat milk", "low-fat milk"] },
-    { "key": "yogurt", "name": "Yogur griego natural", "category": "lacteos", "aliases": ["yogur", "yogurt", "yogur griego", "greek yogurt", "plain yogurt"] },
-    { "key": "arroz", "name": "Arroz", "category": "cereales", "aliases": ["arroz", "rice", "brown rice", "instant brown rice", "white rice"] },
-    { "key": "avena", "name": "Avena", "category": "cereales", "aliases": ["avena", "oats"] },
-    { "key": "semola_maiz", "name": "Sémola de maíz / Grits", "category": "cereales", "aliases": ["semola de maiz", "sémola de maíz", "grits", "quick cooking grits"] },
-    { "key": "pasta", "name": "Pasta / Macarrones", "category": "cereales", "aliases": ["pasta", "macarrones", "macaroni", "spaghetti", "noodles", "cooked macaroni"] },
-    { "key": "tortilla", "name": "Tortilla de maíz", "category": "cereales", "aliases": ["tortilla", "tortillas", "corn tortilla", "corn tortillas"] },
-    { "key": "tortilla_trigo", "name": "Tortilla de trigo integral", "category": "cereales", "aliases": ["tortilla de trigo", "tortilla integral", "whole wheat tortilla", "whole grain tortilla"] },
-    { "key": "pan", "name": "Pan", "category": "cereales", "aliases": ["pan", "bread", "crackers"] },
-    { "key": "frijol", "name": "Frijol / Alubia", "category": "legumbres", "aliases": ["frijol", "frijoles", "alubia", "beans", "kidney beans", "canned beans", "low-sodium beans", "great northern beans", "pork and beans"] },
-    { "key": "frijol_negro", "name": "Frijol negro", "category": "legumbres", "aliases": ["frijol negro", "frijoles negros", "black beans", "canned black beans"] },
-    { "key": "garbanzo", "name": "Garbanzo", "category": "legumbres", "aliases": ["garbanzo", "garbanzos", "chickpeas", "chickpea"] },
-    { "key": "lenteja", "name": "Lenteja", "category": "legumbres", "aliases": ["lenteja", "lentejas", "lentils", "dry lentils"] },
-    { "key": "cebada", "name": "Cebada perlada", "category": "cereales", "aliases": ["cebada", "pearl barley", "barley"] },
-    { "key": "aceite", "name": "Aceite vegetal", "category": "condimentos", "aliases": ["aceite", "aceite vegetal", "vegetable oil", "canola oil", "cooking oil", "olive oil", "extra virgin olive oil"] },
-    { "key": "sal", "name": "Sal", "category": "condimentos", "aliases": ["sal", "salt"] },
-    { "key": "pimienta", "name": "Pimienta", "category": "condimentos", "aliases": ["pimienta", "black pepper", "pepper", "ground black pepper"] },
-    { "key": "ajo_polvo", "name": "Ajo en polvo", "category": "condimentos", "aliases": ["ajo en polvo", "garlic powder"] },
-    { "key": "comino", "name": "Comino", "category": "condimentos", "aliases": ["comino", "cumin"] },
-    { "key": "chile_polvo", "name": "Chile en polvo", "category": "condimentos", "aliases": ["chile en polvo", "chili powder", "red pepper flakes", "hot pepper flakes"] },
-    { "key": "oregano", "name": "Orégano", "category": "condimentos", "aliases": ["oregano", "orégano", "dried oregano", "oregano leaves"] },
-    { "key": "tomillo", "name": "Tomillo", "category": "condimentos", "aliases": ["tomillo", "dried thyme", "thyme"] },
-    { "key": "romero", "name": "Romero", "category": "condimentos", "aliases": ["romero", "rosemary", "fresh rosemary", "dried rosemary"] },
-    { "key": "perejil", "name": "Perejil", "category": "condimentos", "aliases": ["perejil", "parsley", "fresh parsley", "dried parsley"] },
-    { "key": "cilantro", "name": "Cilantro", "category": "condimentos", "aliases": ["cilantro", "coriander leaves", "fresh cilantro"] },
-    { "key": "vinagre", "name": "Vinagre", "category": "condimentos", "aliases": ["vinagre", "vinegar", "red wine vinegar"] },
-    { "key": "azucar_morena", "name": "Azúcar morena", "category": "condimentos", "aliases": ["azucar morena", "azúcar morena", "brown sugar", "packed brown sugar"] },
-    { "key": "ketchup", "name": "Kétchup", "category": "condimentos", "aliases": ["ketchup", "catsup", "kétchup"] },
-    { "key": "caldo_res", "name": "Caldo de res en cubos", "category": "condimentos", "aliases": ["caldo de res", "beef bouillon", "beef bouillon cubes"] },
-    { "key": "limon_zumo", "name": "Zumo de limón", "category": "condimentos", "aliases": ["zumo de limon", "jugo de limon", "limon juice", "lime juice", "lemon juice"] },
-    { "key": "agua", "name": "Agua", "category": "otros", "aliases": ["agua", "water"] },
-    { "key": "hierbas_secas", "name": "Hierbas secas", "category": "condimentos", "aliases": ["hierbas secas", "dry herbs", "dried herbs", "seasonings"] }
+    {
+      "key": "tomate",
+      "name": "Tomate",
+      "category": "verduras",
+      "aliases": [
+        "tomate",
+        "tomates",
+        "tomato",
+        "tomatoes",
+        "jitomate"
+      ]
+    },
+    {
+      "key": "tomate_estofado",
+      "name": "Tomate estofado en lata",
+      "category": "verduras",
+      "aliases": [
+        "tomate estofado",
+        "tomates estofados",
+        "stewed tomatoes"
+      ]
+    },
+    {
+      "key": "tomate_dados",
+      "name": "Tomate en cubos en lata",
+      "category": "verduras",
+      "aliases": [
+        "tomate en cubos",
+        "tomates en cubos",
+        "diced tomatoes",
+        "tomate picado en lata"
+      ]
+    },
+    {
+      "key": "cebolla",
+      "name": "Cebolla",
+      "category": "verduras",
+      "aliases": [
+        "cebolla",
+        "cebollas",
+        "onion",
+        "onions"
+      ]
+    },
+    {
+      "key": "cebollin",
+      "name": "Cebollín",
+      "category": "verduras",
+      "aliases": [
+        "cebollin",
+        "cebollín",
+        "cebolla verde",
+        "scallion",
+        "green onion",
+        "wild onion"
+      ]
+    },
+    {
+      "key": "ajo",
+      "name": "Ajo",
+      "category": "verduras",
+      "aliases": [
+        "ajo",
+        "ajos",
+        "garlic",
+        "garlic cloves"
+      ]
+    },
+    {
+      "key": "papa",
+      "name": "Papa",
+      "category": "verduras",
+      "aliases": [
+        "papa",
+        "papas",
+        "patata",
+        "patatas",
+        "potato",
+        "potatoes",
+        "red potatoes",
+        "petite red potatoes"
+      ]
+    },
+    {
+      "key": "papa_dulce",
+      "name": "Papa dulce / Batata",
+      "category": "verduras",
+      "aliases": [
+        "papa dulce",
+        "batata",
+        "camote",
+        "sweet potato",
+        "sweet potatoes"
+      ]
+    },
+    {
+      "key": "zanahoria",
+      "name": "Zanahoria",
+      "category": "verduras",
+      "aliases": [
+        "zanahoria",
+        "zanahorias",
+        "carrot",
+        "carrots"
+      ]
+    },
+    {
+      "key": "apio",
+      "name": "Apio",
+      "category": "verduras",
+      "aliases": [
+        "apio",
+        "celery",
+        "celery stalks"
+      ]
+    },
+    {
+      "key": "lechuga",
+      "name": "Lechuga",
+      "category": "verduras",
+      "aliases": [
+        "lechuga",
+        "lettuce"
+      ]
+    },
+    {
+      "key": "col_rizada",
+      "name": "Col rizada / Kale",
+      "category": "verduras",
+      "aliases": [
+        "col rizada",
+        "kale",
+        "italian kale",
+        "fresh kale"
+      ]
+    },
+    {
+      "key": "espinaca",
+      "name": "Espinaca",
+      "category": "verduras",
+      "aliases": [
+        "espinaca",
+        "espinacas",
+        "spinach",
+        "frozen spinach"
+      ]
+    },
+    {
+      "key": "pimiento",
+      "name": "Pimiento / Chiltoma",
+      "category": "verduras",
+      "aliases": [
+        "pimiento",
+        "pimientos",
+        "chiltoma",
+        "bell pepper",
+        "green pepper",
+        "red pepper",
+        "bell peppers"
+      ]
+    },
+    {
+      "key": "jalapeno",
+      "name": "Jalapeño",
+      "category": "verduras",
+      "aliases": [
+        "jalapeno",
+        "jalapeño",
+        "jalapenos",
+        "jalapeños"
+      ]
+    },
+    {
+      "key": "calabacin",
+      "name": "Calabacín",
+      "category": "verduras",
+      "aliases": [
+        "calabacin",
+        "calabacín",
+        "zucchini",
+        "courgette",
+        "calabacita",
+        "calabacitas",
+        "zucchinis"
+      ]
+    },
+    {
+      "key": "maiz",
+      "name": "Maíz / Elote",
+      "category": "verduras",
+      "aliases": [
+        "maiz",
+        "maíz",
+        "elote",
+        "corn",
+        "whole-kernel corn",
+        "canned corn"
+      ]
+    },
+    {
+      "key": "guisante",
+      "name": "Arveja / Guisante",
+      "category": "verduras",
+      "aliases": [
+        "arveja",
+        "guisante",
+        "guisantes",
+        "peas",
+        "green peas",
+        "chícharo",
+        "chicharo",
+        "chícharos",
+        "chicharos"
+      ]
+    },
+    {
+      "key": "judia_verde",
+      "name": "Judía verde / Ejote",
+      "category": "verduras",
+      "aliases": [
+        "judia verde",
+        "judía verde",
+        "ejote",
+        "green bean",
+        "green beans",
+        "judias verdes",
+        "judías verdes",
+        "ejotes",
+        "vainita",
+        "vainitas"
+      ]
+    },
+    {
+      "key": "aguacate",
+      "name": "Aguacate",
+      "category": "frutas",
+      "aliases": [
+        "aguacate",
+        "aguacates",
+        "palta",
+        "avocado",
+        "ripe avocado"
+      ]
+    },
+    {
+      "key": "limon",
+      "name": "Limón",
+      "category": "frutas",
+      "aliases": [
+        "limon",
+        "limón",
+        "lime",
+        "limes",
+        "lemon"
+      ]
+    },
+    {
+      "key": "manzana",
+      "name": "Manzana",
+      "category": "frutas",
+      "aliases": [
+        "manzana",
+        "apple",
+        "apples"
+      ]
+    },
+    {
+      "key": "naranja",
+      "name": "Naranja",
+      "category": "frutas",
+      "aliases": [
+        "naranja",
+        "orange",
+        "oranges"
+      ]
+    },
+    {
+      "key": "platanodulce",
+      "name": "Plátano maduro",
+      "category": "frutas",
+      "aliases": [
+        "platano maduro",
+        "plátano maduro",
+        "plantain",
+        "ripe plantain"
+      ]
+    },
+    {
+      "key": "pollo",
+      "name": "Pollo",
+      "category": "carnes",
+      "aliases": [
+        "pollo",
+        "chicken",
+        "chicken pieces",
+        "chicken tenderloin",
+        "chicken breast"
+      ]
+    },
+    {
+      "key": "carne_molida",
+      "name": "Carne molida",
+      "category": "carnes",
+      "aliases": [
+        "carne molida",
+        "carne picada",
+        "ground beef",
+        "lean ground beef"
+      ]
+    },
+    {
+      "key": "jamon",
+      "name": "Jamón",
+      "category": "carnes",
+      "aliases": [
+        "jamon",
+        "jamón",
+        "ham",
+        "diced ham"
+      ]
+    },
+    {
+      "key": "pescado",
+      "name": "Pescado",
+      "category": "carnes",
+      "aliases": [
+        "pescado",
+        "fish",
+        "cod",
+        "bacalao",
+        "tilapia",
+        "salmon",
+        "salmón",
+        "atun",
+        "atún",
+        "tuna"
+      ]
+    },
+    {
+      "key": "huevo",
+      "name": "Huevo",
+      "category": "otros",
+      "aliases": [
+        "huevo",
+        "huevos",
+        "egg",
+        "eggs",
+        "egg whites",
+        "clara de huevo"
+      ]
+    },
+    {
+      "key": "queso",
+      "name": "Queso rallado",
+      "category": "lacteos",
+      "aliases": [
+        "queso",
+        "queso rallado",
+        "cheese",
+        "shredded cheese",
+        "monterey jack",
+        "cheddar"
+      ]
+    },
+    {
+      "key": "leche",
+      "name": "Leche",
+      "category": "lacteos",
+      "aliases": [
+        "leche",
+        "milk",
+        "non-fat milk",
+        "low-fat milk"
+      ]
+    },
+    {
+      "key": "yogurt",
+      "name": "Yogur griego natural",
+      "category": "lacteos",
+      "aliases": [
+        "yogur",
+        "yogurt",
+        "yogur griego",
+        "greek yogurt",
+        "plain yogurt"
+      ]
+    },
+    {
+      "key": "arroz",
+      "name": "Arroz",
+      "category": "cereales",
+      "aliases": [
+        "arroz",
+        "rice",
+        "brown rice",
+        "instant brown rice",
+        "white rice"
+      ]
+    },
+    {
+      "key": "avena",
+      "name": "Avena",
+      "category": "cereales",
+      "aliases": [
+        "avena",
+        "oats"
+      ]
+    },
+    {
+      "key": "semola_maiz",
+      "name": "Sémola de maíz / Grits",
+      "category": "cereales",
+      "aliases": [
+        "semola de maiz",
+        "sémola de maíz",
+        "grits",
+        "quick cooking grits"
+      ]
+    },
+    {
+      "key": "pasta",
+      "name": "Pasta / Macarrones",
+      "category": "cereales",
+      "aliases": [
+        "pasta",
+        "macarrones",
+        "macaroni",
+        "spaghetti",
+        "noodles",
+        "cooked macaroni"
+      ]
+    },
+    {
+      "key": "tortilla",
+      "name": "Tortilla de maíz",
+      "category": "cereales",
+      "aliases": [
+        "tortilla",
+        "tortillas",
+        "corn tortilla",
+        "corn tortillas"
+      ]
+    },
+    {
+      "key": "tortilla_trigo",
+      "name": "Tortilla de trigo integral",
+      "category": "cereales",
+      "aliases": [
+        "tortilla de trigo",
+        "tortilla integral",
+        "whole wheat tortilla",
+        "whole grain tortilla"
+      ]
+    },
+    {
+      "key": "pan",
+      "name": "Pan",
+      "category": "cereales",
+      "aliases": [
+        "pan",
+        "bread",
+        "crackers"
+      ]
+    },
+    {
+      "key": "frijol",
+      "name": "Frijol / Alubia",
+      "category": "legumbres",
+      "aliases": [
+        "frijol",
+        "frijoles",
+        "alubia",
+        "beans",
+        "kidney beans",
+        "canned beans",
+        "low-sodium beans",
+        "great northern beans",
+        "pork and beans"
+      ]
+    },
+    {
+      "key": "frijol_negro",
+      "name": "Frijol negro",
+      "category": "legumbres",
+      "aliases": [
+        "frijol negro",
+        "frijoles negros",
+        "black beans",
+        "canned black beans"
+      ]
+    },
+    {
+      "key": "garbanzo",
+      "name": "Garbanzo",
+      "category": "legumbres",
+      "aliases": [
+        "garbanzo",
+        "garbanzos",
+        "chickpeas",
+        "chickpea"
+      ]
+    },
+    {
+      "key": "lenteja",
+      "name": "Lenteja",
+      "category": "legumbres",
+      "aliases": [
+        "lenteja",
+        "lentejas",
+        "lentils",
+        "dry lentils"
+      ]
+    },
+    {
+      "key": "cebada",
+      "name": "Cebada perlada",
+      "category": "cereales",
+      "aliases": [
+        "cebada",
+        "pearl barley",
+        "barley"
+      ]
+    },
+    {
+      "key": "aceite",
+      "name": "Aceite vegetal",
+      "category": "condimentos",
+      "aliases": [
+        "aceite",
+        "aceite vegetal",
+        "vegetable oil",
+        "canola oil",
+        "cooking oil",
+        "olive oil",
+        "extra virgin olive oil"
+      ]
+    },
+    {
+      "key": "sal",
+      "name": "Sal",
+      "category": "condimentos",
+      "aliases": [
+        "sal",
+        "salt"
+      ]
+    },
+    {
+      "key": "pimienta",
+      "name": "Pimienta",
+      "category": "condimentos",
+      "aliases": [
+        "pimienta",
+        "black pepper",
+        "pepper",
+        "ground black pepper"
+      ]
+    },
+    {
+      "key": "ajo_polvo",
+      "name": "Ajo en polvo",
+      "category": "condimentos",
+      "aliases": [
+        "ajo en polvo",
+        "garlic powder"
+      ]
+    },
+    {
+      "key": "comino",
+      "name": "Comino",
+      "category": "condimentos",
+      "aliases": [
+        "comino",
+        "cumin"
+      ]
+    },
+    {
+      "key": "chile_polvo",
+      "name": "Chile en polvo",
+      "category": "condimentos",
+      "aliases": [
+        "chile en polvo",
+        "chili powder",
+        "red pepper flakes",
+        "hot pepper flakes"
+      ]
+    },
+    {
+      "key": "oregano",
+      "name": "Orégano",
+      "category": "condimentos",
+      "aliases": [
+        "oregano",
+        "orégano",
+        "dried oregano",
+        "oregano leaves"
+      ]
+    },
+    {
+      "key": "tomillo",
+      "name": "Tomillo",
+      "category": "condimentos",
+      "aliases": [
+        "tomillo",
+        "dried thyme",
+        "thyme"
+      ]
+    },
+    {
+      "key": "romero",
+      "name": "Romero",
+      "category": "condimentos",
+      "aliases": [
+        "romero",
+        "rosemary",
+        "fresh rosemary",
+        "dried rosemary"
+      ]
+    },
+    {
+      "key": "perejil",
+      "name": "Perejil",
+      "category": "condimentos",
+      "aliases": [
+        "perejil",
+        "parsley",
+        "fresh parsley",
+        "dried parsley"
+      ]
+    },
+    {
+      "key": "cilantro",
+      "name": "Cilantro",
+      "category": "condimentos",
+      "aliases": [
+        "cilantro",
+        "coriander leaves",
+        "fresh cilantro"
+      ]
+    },
+    {
+      "key": "vinagre",
+      "name": "Vinagre",
+      "category": "condimentos",
+      "aliases": [
+        "vinagre",
+        "vinegar",
+        "red wine vinegar"
+      ]
+    },
+    {
+      "key": "azucar_morena",
+      "name": "Azúcar morena",
+      "category": "condimentos",
+      "aliases": [
+        "azucar morena",
+        "azúcar morena",
+        "brown sugar",
+        "packed brown sugar"
+      ]
+    },
+    {
+      "key": "ketchup",
+      "name": "Kétchup",
+      "category": "condimentos",
+      "aliases": [
+        "ketchup",
+        "catsup",
+        "kétchup"
+      ]
+    },
+    {
+      "key": "caldo_res",
+      "name": "Caldo de res en cubos",
+      "category": "condimentos",
+      "aliases": [
+        "caldo de res",
+        "beef bouillon",
+        "beef bouillon cubes"
+      ]
+    },
+    {
+      "key": "limon_zumo",
+      "name": "Zumo de limón",
+      "category": "condimentos",
+      "aliases": [
+        "zumo de limon",
+        "jugo de limon",
+        "limon juice",
+        "lime juice",
+        "lemon juice"
+      ]
+    },
+    {
+      "key": "agua",
+      "name": "Agua",
+      "category": "otros",
+      "aliases": [
+        "agua",
+        "water"
+      ]
+    },
+    {
+      "key": "hierbas_secas",
+      "name": "Hierbas secas",
+      "category": "condimentos",
+      "aliases": [
+        "hierbas secas",
+        "dry herbs",
+        "dried herbs",
+        "seasonings"
+      ]
+    },
+    {
+      "key": "azucar",
+      "name": "Azúcar",
+      "category": "condimentos",
+      "aliases": [
+        "azucar",
+        "azúcar",
+        "sugar",
+        "white sugar",
+        "granulated sugar"
+      ]
+    },
+    {
+      "key": "harina",
+      "name": "Harina",
+      "category": "cereales",
+      "aliases": [
+        "harina",
+        "flour",
+        "wheat flour",
+        "all purpose flour",
+        "all-purpose flour"
+      ]
+    },
+    {
+      "key": "canela",
+      "name": "Canela",
+      "category": "condimentos",
+      "aliases": [
+        "canela",
+        "cinnamon",
+        "ground cinnamon"
+      ]
+    },
+    {
+      "key": "platano",
+      "name": "Plátano / Banana",
+      "category": "frutas",
+      "aliases": [
+        "platano",
+        "plátano",
+        "banana",
+        "bananas"
+      ]
+    },
+    {
+      "key": "pasas",
+      "name": "Pasas",
+      "category": "frutas",
+      "aliases": [
+        "pasas",
+        "pasa",
+        "raisins",
+        "raisin"
+      ]
+    },
+    {
+      "key": "bicarbonato",
+      "name": "Bicarbonato",
+      "category": "otros",
+      "aliases": [
+        "bicarbonato",
+        "baking soda",
+        "baking_soda",
+        "sodium bicarbonate"
+      ]
+    },
+    {
+      "key": "polvo_hornear",
+      "name": "Polvo para hornear",
+      "category": "otros",
+      "aliases": [
+        "polvo para hornear",
+        "polvo de hornear",
+        "baking powder",
+        "baking_powder"
+      ]
+    },
+    {
+      "key": "mantequilla",
+      "name": "Mantequilla",
+      "category": "lacteos",
+      "aliases": [
+        "mantequilla",
+        "butter",
+        "manteca"
+      ]
+    },
+    {
+      "key": "vainilla",
+      "name": "Vainilla",
+      "category": "condimentos",
+      "aliases": [
+        "vainilla",
+        "vanilla",
+        "vanilla extract",
+        "vanilla_extract",
+        "extracto de vainilla"
+      ]
+    },
+    {
+      "key": "albahaca",
+      "name": "Albahaca",
+      "category": "condimentos",
+      "aliases": [
+        "albahaca",
+        "basil",
+        "albahaca fresca",
+        "fresh basil"
+      ]
+    },
+    {
+      "key": "calabaza",
+      "name": "Calabaza",
+      "category": "verduras",
+      "aliases": [
+        "calabaza",
+        "pumpkin",
+        "squash",
+        "butternut squash",
+        "winter squash"
+      ]
+    },
+    {
+      "key": "miel",
+      "name": "Miel",
+      "category": "condimentos",
+      "aliases": [
+        "miel",
+        "honey"
+      ]
+    },
+    {
+      "key": "nuez",
+      "name": "Nuez",
+      "category": "otros",
+      "aliases": [
+        "nuez",
+        "nueces",
+        "walnut",
+        "walnuts"
+      ]
+    },
+    {
+      "key": "pimenton",
+      "name": "Pimentón / Paprika",
+      "category": "condimentos",
+      "aliases": [
+        "pimenton",
+        "pimentón",
+        "paprika",
+        "pimenton dulce",
+        "sweet paprika"
+      ]
+    },
+    {
+      "key": "champinon",
+      "name": "Champiñón",
+      "category": "verduras",
+      "aliases": [
+        "champinon",
+        "champiñon",
+        "champiñones",
+        "mushroom",
+        "mushrooms"
+      ]
+    },
+    {
+      "key": "brocoli",
+      "name": "Brócoli",
+      "category": "verduras",
+      "aliases": [
+        "brocoli",
+        "brócoli",
+        "broccoli"
+      ]
+    },
+    {
+      "key": "cerdo",
+      "name": "Cerdo",
+      "category": "carnes",
+      "aliases": [
+        "cerdo",
+        "pork",
+        "pork chop",
+        "pork chops"
+      ]
+    },
+    {
+      "key": "res",
+      "name": "Res",
+      "category": "carnes",
+      "aliases": [
+        "res",
+        "carne de res",
+        "beef steak",
+        "steak",
+        "roast beef"
+      ]
+    },
+    {
+      "key": "pavo",
+      "name": "Pavo",
+      "category": "carnes",
+      "aliases": [
+        "pavo",
+        "turkey",
+        "ground turkey"
+      ]
+    },
+    {
+      "key": "fresa",
+      "name": "Fresa",
+      "category": "frutas",
+      "aliases": [
+        "fresa",
+        "fresas",
+        "strawberry",
+        "strawberries"
+      ]
+    },
+    {
+      "key": "pina",
+      "name": "Piña",
+      "category": "frutas",
+      "aliases": [
+        "pina",
+        "piña",
+        "pineapple"
+      ]
+    },
+    {
+      "key": "pepino",
+      "name": "Pepino",
+      "category": "verduras",
+      "aliases": [
+        "pepino",
+        "cucumber",
+        "cucumbers"
+      ]
+    },
+    {
+      "key": "pera",
+      "name": "Pera",
+      "category": "frutas",
+      "aliases": [
+        "pera",
+        "peras",
+        "pear",
+        "pears"
+      ]
+    },
+    {
+      "key": "mayonesa",
+      "name": "Mayonesa",
+      "category": "condimentos",
+      "aliases": [
+        "mayonesa",
+        "mayonnaise",
+        "mayo"
+      ]
+    },
+    {
+      "key": "jengibre",
+      "name": "Jengibre",
+      "category": "condimentos",
+      "aliases": [
+        "jengibre",
+        "ginger",
+        "ground ginger",
+        "jengibre fresco"
+      ]
+    },
+    {
+      "key": "salsa_soya",
+      "name": "Salsa de soya",
+      "category": "condimentos",
+      "aliases": [
+        "salsa soya",
+        "salsa de soya",
+        "salsa de soja",
+        "soy sauce",
+        "soya sauce",
+        "salsa_soya"
+      ]
+    },
+    {
+      "key": "queso_crema",
+      "name": "Queso crema",
+      "category": "lacteos",
+      "aliases": [
+        "queso crema",
+        "cream cheese",
+        "queso_crema"
+      ]
+    }
   ]
 }

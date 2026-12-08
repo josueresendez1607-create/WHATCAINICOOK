@@ -69,10 +69,15 @@ class IngredientCatalog {
         }
         // Solo se aceptan coincidencias parciales para alias sufficiently
         // largos, evitando falsos positivos con alias cortos como "sal".
-        if (alias.length >= 5 && normalized.contains(alias)) {
-          if (alias.length > bestLength) {
-            best = item;
-            bestLength = alias.length;
+        // Requiere límite de palabra para evitar "pollo" dentro de "repollo".
+        if (alias.length >= 5) {
+          final escaped = RegExp.escape(alias);
+          final hasWordBoundary = RegExp('(^| )$escaped( |\$)').hasMatch(normalized);
+          if (hasWordBoundary) {
+            if (alias.length > bestLength) {
+              best = item;
+              bestLength = alias.length;
+            }
           }
         }
       }

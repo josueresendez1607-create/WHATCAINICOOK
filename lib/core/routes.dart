@@ -11,4 +11,5 @@ abstract final class AppRoutes {
   static const profile = '/profile';
   static const settings = '/settings';
   static const shoppingList = '/shopping-list';
+  static const cookingMode = '/cooking-mode';
 }

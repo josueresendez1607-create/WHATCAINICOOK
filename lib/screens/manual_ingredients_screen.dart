@@ -18,34 +18,32 @@ class ManualIngredientsScreen extends ConsumerStatefulWidget {
 class _ManualIngredientsScreenState
     extends ConsumerState<ManualIngredientsScreen> {
   final _searchController = TextEditingController();
-  final _quantityController = TextEditingController();
   String _category = 'todos';
 
   @override
   void dispose() {
     _searchController.dispose();
-    _quantityController.dispose();
     super.dispose();
   }
 
   Future<void> _add(String name, String? key, String category) async {
-    final quantity = _quantityController.text.trim();
-    await ref
-        .read(ingredientsProvider.notifier)
-        .add(
+    final added = await ref.read(ingredientsProvider.notifier).add(
           Ingredient(
             name: name,
             key: key,
             category: category,
-            quantity: quantity.isEmpty ? null : quantity,
             unit: 'pz',
             source: 'manual',
           ),
         );
-    _quantityController.clear();
     if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('$name agregado a tu lista.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            added ? '$name agregado a tu lista.' : '$name ya está en tu lista.',
+          ),
+        ),
+      );
     }
   }
 
@@ -104,7 +102,7 @@ class _ManualIngredientsScreenState
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
               child: SectionHeader(
                 title: 'Agrega ingredientes',
-                subtitle: 'Busca en el catálogo o escribe una cantidad.',
+                subtitle: 'Busca un ingrediente y tócalo para agregarlo a tu lista.',
               ),
             ),
             Padding(
@@ -115,17 +113,6 @@ class _ManualIngredientsScreenState
                 decoration: const InputDecoration(
                   hintText: 'Buscar ingrediente...',
                   prefixIcon: Icon(Icons.search_rounded),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: TextField(
-                controller: _quantityController,
-                decoration: const InputDecoration(
-                  hintText: 'Cantidad (opcional, se aplica al agregar)',
-                  prefixIcon: Icon(Icons.numbers_outlined),
-                  isDense: true,
                 ),
               ),
             ),
@@ -297,16 +284,14 @@ class _ManualIngredientsScreenState
                                 final item = items[index];
                                 return Padding(
                                   padding: const EdgeInsets.only(right: 8),
-                                  child: Chip(
+                                  child: InputChip(
                                     avatar: const Icon(
                                       Icons.restaurant_outlined,
                                       size: 15,
                                       color: AppColors.gold,
                                     ),
                                     label: Text(
-                                      item.quantity == null
-                                          ? item.name
-                                          : '${item.name} (${item.quantity})',
+                                      item.name,
                                       style: const TextStyle(fontSize: 11),
                                     ),
                                     onDeleted: () => _remove(item),

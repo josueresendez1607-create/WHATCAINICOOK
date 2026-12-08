@@ -59,6 +59,8 @@ class Recipe {
     required this.nutrition,
     required this.imageUrl,
     required this.verified,
+    this.aiGenerated = false,
+    this.provider,
   });
 
   final String id;
@@ -79,6 +81,8 @@ class Recipe {
   final Nutrition nutrition;
   final String? imageUrl;
   final bool verified;
+  final bool aiGenerated;
+  final String? provider;
 
   int? get totalMinutes {
     if (prepMinutes == null && cookMinutes == null) return null;
@@ -117,6 +121,8 @@ class Recipe {
       nutrition: Nutrition.fromJson(json['nutrition'] as Map<String, dynamic>?),
       imageUrl: json['imageUrl'] as String?,
       verified: json['verified'] as bool? ?? false,
+      aiGenerated: json['aiGenerated'] as bool? ?? false,
+      provider: json['provider']?.toString(),
     );
   }
 }

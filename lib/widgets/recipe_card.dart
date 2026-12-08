@@ -140,7 +140,9 @@ class RecipeCard extends StatelessWidget {
                               : null,
                         ),
                       _MetaChip(
-                        icon: Icons.verified_outlined,
+                        icon: recipe.verified
+                            ? Icons.verified_outlined
+                            : Icons.auto_awesome_outlined,
                         label: recipe.sourceName,
                       ),
                     ],
@@ -175,7 +177,7 @@ class RecipeCard extends StatelessWidget {
       final label = labels[tag];
       if (label != null) return label;
     }
-    return 'Receta verificada';
+    return recipe.aiGenerated ? 'Generada por IA' : 'Receta verificada';
   }
 }
 

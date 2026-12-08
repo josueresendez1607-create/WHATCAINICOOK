@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:whatcanicook/core/config.dart';
 import 'package:whatcanicook/core/result.dart';
 import 'package:whatcanicook/core/routes.dart';
 import 'package:whatcanicook/core/theme.dart';
 import 'package:whatcanicook/providers/app_providers.dart';
+import 'package:whatcanicook/services/ai_connection_service.dart';
 import 'package:whatcanicook/widgets/section_header.dart';
 
 class ScanScreen extends ConsumerStatefulWidget {
@@ -53,17 +53,6 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   }
 
   Future<void> _analyze(File file) async {
-    if (!AppConfig.visionConfigured) {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _message =
-              'Análisis de IA no configurado. Puedes usar la selección manual.';
-        });
-      }
-      return;
-    }
-
     final result = await ref.read(visionServiceProvider).analyze(file);
     if (!mounted) return;
 
@@ -100,7 +89,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           ),
           const SizedBox(height: 18),
 
-          _StatusBanner(configured: AppConfig.visionConfigured),
+          _StatusBanner(snapshot: ref.watch(aiConnectionSnapshotProvider)),
           const SizedBox(height: 16),
 
           ClipRRect(
@@ -164,7 +153,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                     CircularProgressIndicator(),
                     SizedBox(height: 14),
                     Text(
-                      'Analizando imagen con Gemini...',
+                      'Analizando imagen con IA...',
                       style: TextStyle(color: AppColors.textPrimary),
                     ),
                     SizedBox(height: 4),
@@ -232,6 +221,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 ],
               ),
             ),
+            if (_image != null) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: _loading ? null : () => _analyze(_image!),
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('Reintentar an?lisis'),
+              ),
+            ],
           ],
 
           const SizedBox(height: 22),
@@ -266,36 +263,55 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 }
 
 class _StatusBanner extends StatelessWidget {
-  const _StatusBanner({required this.configured});
+  const _StatusBanner({required this.snapshot});
 
-  final bool configured;
+  final AiConnectionSnapshot snapshot;
 
   @override
   Widget build(BuildContext context) {
+    final (icon, color, text) = switch (snapshot.status) {
+      AiConnectionStatus.connected => (
+        Icons.verified_user_outlined,
+        AppColors.success,
+        snapshot.aiConfigured
+            ? 'Servidor conectado. El análisis de fotos con IA está disponible.'
+            : 'Servidor conectado. El análisis de fotos no está disponible en este momento.',
+      ),
+      AiConnectionStatus.searching => (
+        Icons.sync_rounded,
+        AppColors.gold,
+        '${snapshot.message} Puedes seguir usando recetas locales.',
+      ),
+      AiConnectionStatus.reconnecting => (
+        Icons.sync_rounded,
+        AppColors.gold,
+        '${snapshot.message} Puedes seguir usando recetas locales.',
+      ),
+      AiConnectionStatus.notFound => (
+        Icons.cloud_off_outlined,
+        AppColors.gold,
+        snapshot.message,
+      ),
+      AiConnectionStatus.backendError => (
+        Icons.error_outline_rounded,
+        AppColors.danger,
+        'Servidor no disponible. Puedes agregar ingredientes manualmente y usar recetas locales.',
+      ),
+    };
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
         color: AppColors.card,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: configured
-              ? AppColors.success.withValues(alpha: 0.45)
-              : AppColors.gold.withValues(alpha: 0.35),
-        ),
+        border: Border.all(color: color.withValues(alpha: 0.45)),
       ),
       child: Row(
         children: [
-          Icon(
-            configured ? Icons.verified_user_outlined : Icons.info_outline,
-            color: configured ? AppColors.success : AppColors.gold,
-            size: 20,
-          ),
+          Icon(icon, color: color, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              configured
-                  ? 'Servicio de IA conectado. La clave permanece en el backend.'
-                  : 'IA sin configurar. La selección manual funciona igual.',
+              text,
               style: const TextStyle(
                 fontSize: 12,
                 height: 1.3,

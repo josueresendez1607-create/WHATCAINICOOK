@@ -19,6 +19,9 @@ class RecipeGenerationResult {
     this.model,
     this.warning,
     this.totalCandidates = 0,
+    this.geminiErrorCode,
+    this.geminiErrorType,
+    this.geminiMessageSafe,
   });
 
   final List<Recipe> recipes;
@@ -27,8 +30,12 @@ class RecipeGenerationResult {
   final String? model;
   final String? warning;
   final int totalCandidates;
+  final int? geminiErrorCode;
+  final String? geminiErrorType;
+  final String? geminiMessageSafe;
 
-  bool get usedGemini => mode == 'gemini';
+  bool get usedAi => mode == 'gemini' || mode == 'groq';
+  bool get usedGemini => usedAi;
 
   factory RecipeGenerationResult.fromJson(Map<String, dynamic> json) {
     final rawRecipes = json['recipes'];
@@ -57,6 +64,7 @@ class RecipeGenerationResult {
     }
 
     final total = json['totalCandidates'];
+    final code = json['geminiErrorCode'];
     return RecipeGenerationResult(
       recipes: recipes,
       mode: json['mode']?.toString() ?? 'local',
@@ -64,6 +72,9 @@ class RecipeGenerationResult {
       model: json['model']?.toString(),
       warning: json['warning']?.toString(),
       totalCandidates: total is num ? total.round() : 0,
+      geminiErrorCode: code is num ? code.toInt() : null,
+      geminiErrorType: json['geminiErrorType']?.toString(),
+      geminiMessageSafe: json['geminiMessageSafe']?.toString(),
     );
   }
 }
@@ -90,23 +101,36 @@ class RecipeGenerationService {
   static final Map<String, Future<AppResult<RecipeGenerationResult>>>
   _inFlight = <String, Future<AppResult<RecipeGenerationResult>>>{};
   static DateTime? _cooldownUntil;
+  static String? _cooldownMessage;
 
   bool get isConfigured => _baseUrl.isNotEmpty;
 
   static bool get _inCooldown =>
       _cooldownUntil != null && DateTime.now().isBefore(_cooldownUntil!);
 
-  static void _setCooldown([Duration duration = const Duration(seconds: 90)]) {
+  static void _setCooldown({
+    Duration duration = const Duration(seconds: 90),
+    String? message,
+  }) {
     final until = DateTime.now().add(duration);
     if (_cooldownUntil == null || until.isAfter(_cooldownUntil!)) {
       _cooldownUntil = until;
+      _cooldownMessage = message;
     }
+  }
+
+  static void resetForTesting() {
+    _cache.clear();
+    _inFlight.clear();
+    _cooldownUntil = null;
+    _cooldownMessage = null;
   }
 
   static String _cacheKey({
     required List<String> ingredients,
     required int count,
     required List<String> filters,
+    String category = '',
   }) {
     final normIngredients =
         ingredients
@@ -122,13 +146,20 @@ class RecipeGenerationService {
             .toSet()
             .toList()
           ..sort();
-    return jsonEncode({'i': normIngredients, 'f': normFilters, 'c': count});
+    return jsonEncode({
+      'i': normIngredients,
+      'f': normFilters,
+      'c': count,
+      'cat': category.trim().toLowerCase(),
+    });
   }
 
   Future<AppResult<RecipeGenerationResult>> generate({
     required List<String> ingredients,
     int count = 5,
     List<String> filters = const [],
+    String category = '',
+    bool bypassCache = false,
   }) async {
     if (!isConfigured) {
       return const AppFailure(
@@ -140,24 +171,28 @@ class RecipeGenerationService {
       ingredients: ingredients,
       count: count,
       filters: filters,
+      category: category,
     );
-    final cached = _cache[key];
-    if (cached != null) return AppSuccess(cached);
-    final persisted = await _cacheRepo?.get('gen:$key', kind: 'generation');
-    if (persisted != null) {
-      try {
-        final value = RecipeGenerationResult.fromJson(persisted);
-        if (value.recipes.isNotEmpty) {
-          _cache[key] = value;
-          return AppSuccess(value);
-        }
-      } catch (_) {}
+    if (!bypassCache) {
+      final cached = _cache[key];
+      if (cached != null) return AppSuccess(cached);
+      final persisted = await _cacheRepo?.get('gen:$key', kind: 'generation');
+      if (persisted != null) {
+        try {
+          final value = RecipeGenerationResult.fromJson(persisted);
+          if (value.recipes.isNotEmpty) {
+            _cache[key] = value;
+            return AppSuccess(value);
+          }
+        } catch (_) {}
+      }
     }
 
     if (_inCooldown) {
-      return const AppFailure(
-        'Se alcanzó el límite gratuito del servicio de IA. '
-        'Mostrando recetas del catálogo verificado.',
+      return AppFailure(
+        _cooldownMessage ??
+            'El servicio de IA alcanzó un límite temporal. '
+                'Mostrando recetas del catálogo verificado.',
       );
     }
 
@@ -168,6 +203,7 @@ class RecipeGenerationService {
       ingredients: ingredients,
       count: count,
       filters: filters,
+      category: category,
       key: key,
     );
     _inFlight[key] = future;
@@ -182,6 +218,7 @@ class RecipeGenerationService {
     required List<String> ingredients,
     required int count,
     required List<String> filters,
+    required String category,
     required String key,
   }) async {
     final uri = Uri.parse('$_baseUrl/api/recipes/generate');
@@ -194,6 +231,7 @@ class RecipeGenerationService {
               ingredients: ingredients,
               count: count,
               filters: filters,
+              category: category,
             ),
           )
           .timeout(const Duration(seconds: 20));
@@ -201,21 +239,37 @@ class RecipeGenerationService {
       if (response.statusCode != 200) {
         int? upstreamStatus;
         String? serverMessage;
+        String? errorType;
         try {
           final decoded = jsonDecode(response.body);
           if (decoded is Map<String, dynamic>) {
             serverMessage = decoded['error']?.toString();
+            errorType = decoded['error_type']?.toString();
             final up = decoded['upstream_status'];
             if (up is num) upstreamStatus = up.toInt();
           }
         } catch (_) {}
-        if (response.statusCode == 429 || upstreamStatus == 429) {
-          _setCooldown();
+        final isRateLimit =
+            response.statusCode == 429 ||
+            upstreamStatus == 429 ||
+            errorType == 'rate_limit' ||
+            errorType == 'insufficient_quota';
+        if (isRateLimit) {
+          final isQuota = errorType == 'insufficient_quota';
+          _setCooldown(
+            duration: isQuota ? const Duration(minutes: 10) : const Duration(seconds: 90),
+            message: serverMessage ??
+                (isQuota
+                    ? 'La cuota del servicio de IA está agotada o no disponible. Espera el restablecimiento de la cuota o revisa el plan de Groq en el servidor. Mostrando recetas del catálogo verificado.'
+                    : 'El servicio de IA alcanzó un límite temporal de solicitudes. Espera un momento antes de volver a intentar. Mostrando recetas del catálogo verificado.'),
+          );
         }
         return AppFailure(
           serverMessage ??
               'No se pudo generar recetas en este momento. '
                   'Intenta de nuevo más tarde.',
+          statusCode: response.statusCode,
+          errorType: errorType,
         );
       }
 
@@ -226,27 +280,44 @@ class RecipeGenerationService {
           'El backend no devolvió recetas verificadas para esos filtros.',
         );
       }
-      _cache[key] = value;
-      try {
-        final ttl = value.usedGemini
-            ? const Duration(hours: 6)
-            : const Duration(minutes: 30);
-        await _cacheRepo?.set(
-          'gen:$key',
-          kind: 'generation',
-          value: decoded,
-          ttl: ttl,
-        );
-      } catch (_) {}
+      const transientAiErrors = {
+        'timeout',
+        'connection',
+        'unavailable',
+        'upstream_error',
+        'invalid_response',
+        'rate_limit',
+        'insufficient_quota',
+        'cooldown',
+      };
+      final shouldCache =
+          value.usedAi ||
+          !transientAiErrors.contains(value.geminiErrorType);
+      if (shouldCache) {
+        _cache[key] = value;
+        try {
+          final ttl = value.usedAi
+              ? const Duration(hours: 6)
+              : const Duration(minutes: 30);
+          await _cacheRepo?.set(
+            'gen:$key',
+            kind: 'generation',
+            value: decoded,
+            ttl: ttl,
+          );
+        } catch (_) {}
+      }
       return AppSuccess(value);
     } on TimeoutException {
       return const AppFailure(
-        'El backend tardó demasiado en responder. Intenta de nuevo.',
+        'El servidor tardó demasiado en responder. Inténtalo nuevamente.',
+        errorType: 'timeout',
       );
     } catch (_) {
       return const AppFailure(
         'No se pudo conectar con el servicio de recetas. '
         'Intenta de nuevo más tarde.',
+        errorType: 'connection',
       );
     }
   }
@@ -255,6 +326,7 @@ class RecipeGenerationService {
     required List<String> ingredients,
     required int count,
     required List<String> filters,
+    required String category,
   }) {
     final buffer = StringBuffer()
       ..write('{"ingredients":[')
@@ -263,7 +335,9 @@ class RecipeGenerationService {
       ..write(count)
       ..write(',"filters":[')
       ..write(filters.map(_jsonString).join(','))
-      ..write(']}');
+      ..write('],"category":')
+      ..write(_jsonString(category))
+      ..write('}');
     return buffer.toString();
   }
 

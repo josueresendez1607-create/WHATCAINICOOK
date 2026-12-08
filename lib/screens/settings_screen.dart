@@ -3,9 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:whatcanicook/core/async_value_ext.dart';
 import 'package:whatcanicook/core/config.dart';
 import 'package:whatcanicook/core/theme.dart';
-import 'package:whatcanicook/models/user_profile.dart';
 import 'package:whatcanicook/providers/app_providers.dart';
-import 'package:whatcanicook/widgets/preference_toggle.dart';
+import 'package:whatcanicook/services/ai_connection_service.dart';
 import 'package:whatcanicook/widgets/section_header.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -13,7 +12,6 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(profileProvider).valueOrNull ?? UserProfile.empty;
     final hiddenCount =
         ref.watch(hiddenRecipesProvider).valueOrNull?.length ?? 0;
     final favoritesCount =
@@ -26,76 +24,16 @@ class SettingsScreen extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 36),
           children: [
             const SectionHeader(
-              title: 'Preferencias',
-              subtitle: 'Se aplican al buscar y ordenar tus recetas.',
+              title: 'Servicio de IA',
+              subtitle: 'La conexión se gestiona automáticamente. La clave de IA se queda solo en el servidor.',
             ),
             const SizedBox(height: 12),
-            Card(
-              child: Column(
-                children: [
-                  PreferenceToggle(
-                    icon: Icons.eco_outlined,
-                    title: 'Vegetariano',
-                    subtitle: 'Prioriza recetas sin carne ni pescado.',
-                    value: profile.vegetarian,
-                    onChanged: (value) => _save(
-                      ref,
-                      profile,
-                      profile.copyWith(vegetarian: value),
-                    ),
-                  ),
-                  const Divider(height: 1),
-                  PreferenceToggle(
-                    icon: Icons.grain_outlined,
-                    title: 'Sin gluten',
-                    subtitle: 'Evita ingredientes con gluten conocido.',
-                    value: profile.glutenFree,
-                    onChanged: (value) => _save(
-                      ref,
-                      profile,
-                      profile.copyWith(glutenFree: value),
-                    ),
-                  ),
-                  const Divider(height: 1),
-                  PreferenceToggle(
-                    icon: Icons.fitness_center_outlined,
-                    title: 'Alto en proteínas',
-                    subtitle: 'Prefiere recetas con más proteína.',
-                    value: profile.highProtein,
-                    onChanged: (value) => _save(
-                      ref,
-                      profile,
-                      profile.copyWith(highProtein: value),
-                    ),
-                  ),
-                  const Divider(height: 1),
-                  PreferenceToggle(
-                    icon: Icons.local_fire_department_outlined,
-                    title: 'Bajo en calorías',
-                    subtitle: 'Prioriza opciones ligeras.',
-                    value: profile.lowCalorie,
-                    onChanged: (value) => _save(
-                      ref,
-                      profile,
-                      profile.copyWith(lowCalorie: value),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                'No son recomendaciones médicas.',
-                style: TextStyle(fontSize: 10, color: AppColors.textSecondary),
-              ),
-            ),
+            const _AiServiceCard(),
             const SizedBox(height: 24),
 
             const SectionHeader(
               title: 'Datos locales',
-              subtitle: 'Todo se guarda únicamente en este dispositivo.',
+              subtitle: 'Todo se guarda ?nicamente en este dispositivo.',
             ),
             const SizedBox(height: 12),
             Card(
@@ -239,14 +177,6 @@ class SettingsScreen extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  Future<void> _save(
-    WidgetRef ref,
-    UserProfile profile,
-    UserProfile updated,
-  ) async {
-    await ref.read(profileProvider.notifier).save(updated);
   }
 
   Future<void> _showHiddenDialog(BuildContext context, WidgetRef ref) async {
@@ -405,5 +335,248 @@ class _SettingsTile extends StatelessWidget {
           ),
       onTap: onTap,
     );
+  }
+}
+
+class _AiServiceCard extends ConsumerStatefulWidget {
+  const _AiServiceCard();
+
+  @override
+  ConsumerState<_AiServiceCard> createState() => _AiServiceCardState();
+}
+
+class _AiServiceCardState extends ConsumerState<_AiServiceCard> {
+  final _manualController = TextEditingController();
+  bool _testingManual = false;
+  String? _advancedStatus;
+
+  @override
+  void dispose() {
+    _manualController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final snapshot = ref.watch(aiConnectionSnapshotProvider);
+    final (icon, color, label, detail) = switch (snapshot.status) {
+      AiConnectionStatus.connected => (
+        Icons.check_circle_rounded,
+        AppColors.success,
+        'Servidor conectado',
+        snapshot.aiConfigured
+            ? 'El análisis de fotos con IA está disponible automáticamente.'
+            : 'El servidor está conectado, pero el análisis de fotos no está disponible en este momento.',
+      ),
+      AiConnectionStatus.searching => (
+        Icons.sync_rounded,
+        AppColors.gold,
+        'Buscando servidor',
+        snapshot.message,
+      ),
+      AiConnectionStatus.reconnecting => (
+        Icons.sync_rounded,
+        AppColors.gold,
+        'Reconectando',
+        snapshot.message,
+      ),
+      AiConnectionStatus.notFound => (
+        Icons.cloud_off_rounded,
+        AppColors.textSecondary,
+        'Servidor no encontrado',
+        snapshot.message,
+      ),
+      AiConnectionStatus.backendError => (
+        Icons.error_outline_rounded,
+        AppColors.danger,
+        'Servidor no disponible',
+        snapshot.message,
+      ),
+    };
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(icon, color: color, size: 22),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: color,
+                    ),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () =>
+                      ref.read(aiConnectionServiceProvider).refresh(),
+                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  label: const Text('Actualizar'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              detail,
+              style: const TextStyle(
+                fontSize: 12,
+                height: 1.35,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Theme(
+              data: Theme.of(context)
+                  .copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: EdgeInsets.zero,
+                title: const Text(
+                  'Diagnóstico avanzado (opcional)',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                subtitle: const Text(
+                  'No es necesario para usar la app.',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                children: [
+                  const SizedBox(height: 8),
+                  _diagRow('Estado', label),
+                  _diagRow(
+                    'Análisis de fotos',
+                    snapshot.aiConfigured ? 'Disponible' : 'No disponible',
+                  ),
+                  _diagRow(
+                    'Última comprobación',
+                    snapshot.lastCheckedAt == null
+                        ? 'Aún no'
+                        : _fmtTime(snapshot.lastCheckedAt!),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Conexión manual solo para diagnóstico. Normalmente no debes usarla.',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _manualController,
+                    decoration: const InputDecoration(
+                      labelText: 'Dirección del servicio (avanzado)',
+                      hintText: 'http://servidor-local:5000',
+                    ),
+                    keyboardType: TextInputType.url,
+                    autocorrect: false,
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton(
+                    onPressed: _testingManual ? null : _testManual,
+                    child: _testingManual
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text('Probar y usar esta dirección'),
+                  ),
+                  if (_advancedStatus != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      _advancedStatus!,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _diagRow(String k, String v) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 140,
+            child: Text(
+              k,
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              v,
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _fmtTime(DateTime dt) {
+    final local = dt.toLocal();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(local.hour)}:${two(local.minute)}:${two(local.second)}';
+  }
+
+  Future<void> _testManual() async {
+    final url = _manualController.text.trim();
+    if (url.isEmpty) return;
+    setState(() {
+      _testingManual = true;
+      _advancedStatus = null;
+    });
+    try {
+      await ref.read(backendBaseUrlProvider.notifier).set(url);
+      await ref.read(aiConnectionServiceProvider).refresh();
+      if (!mounted) return;
+      final snap = ref.read(aiConnectionSnapshotProvider);
+      setState(() {
+        _advancedStatus = snap.status == AiConnectionStatus.connected
+            ? 'Conexión establecida correctamente.'
+            : 'No se pudo conectar con esa dirección.';
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _advancedStatus = 'No se pudo probar la conexión.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _testingManual = false;
+        });
+      }
+    }
   }
 }

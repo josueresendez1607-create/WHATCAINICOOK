@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:whatcanicook/core/async_value_ext.dart';
+import 'package:whatcanicook/core/routes.dart';
 import 'package:whatcanicook/core/theme.dart';
 import 'package:whatcanicook/models/ingredient.dart';
 import 'package:whatcanicook/models/ingredient_catalog.dart';
@@ -17,9 +18,14 @@ import 'package:whatcanicook/utils/normalization.dart';
 import 'package:whatcanicook/widgets/food_image.dart';
 
 class RecipeDetailScreen extends ConsumerStatefulWidget {
-  const RecipeDetailScreen({super.key, required this.recipeId});
+  const RecipeDetailScreen({
+    super.key,
+    required this.recipeId,
+    this.initialRecipe,
+  });
 
   final String recipeId;
+  final Recipe? initialRecipe;
 
   @override
   ConsumerState<RecipeDetailScreen> createState() => _RecipeDetailScreenState();
@@ -51,9 +57,10 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
     return Scaffold(
       body: recipesAsync.when(
         data: (recipes) {
-          final recipe = recipes
-              .where((item) => item.id == widget.recipeId)
-              .firstOrNull;
+          final recipe = widget.initialRecipe ??
+              recipes
+                  .where((item) => item.id == widget.recipeId)
+                  .firstOrNull;
           if (recipe == null) {
             return const Center(
               child: Text(
@@ -104,22 +111,28 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
                         showBottomShade: true,
                         semanticLabel: 'Fotografía de ${recipe.title}',
                       ),
-                      const Positioned(
+                      Positioned(
                         left: 20,
                         bottom: 18,
                         right: 20,
                         child: Row(
                           children: [
                             Icon(
-                              Icons.verified_rounded,
+                              recipe.verified
+                                  ? Icons.verified_rounded
+                                  : Icons.auto_awesome_rounded,
                               size: 16,
-                              color: AppColors.success,
+                              color: recipe.verified
+                                  ? AppColors.success
+                                  : AppColors.goldBright,
                             ),
-                            SizedBox(width: 6),
+                            const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                'Receta verificada',
-                                style: TextStyle(
+                                recipe.verified
+                                    ? 'Receta verificada'
+                                    : 'Generada por IA (Groq)',
+                                style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w800,
                                   color: AppColors.textPrimary,
@@ -201,6 +214,26 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
                         ),
                       ),
                       const SizedBox(height: 18),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: () => Navigator.of(context).pushNamed(
+                            AppRoutes.cookingMode,
+                            arguments: recipe,
+                          ),
+                          icon: const Icon(Icons.restaurant_menu_rounded),
+                          label: const Text('COMENZAR A COCINAR'),
+                          style: FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            textStyle: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
                       Card(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
@@ -478,7 +511,7 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
-                                    'Paso $_timerStep · ${_formatTimer(_timerSecondsLeft)}',
+                                    'Paso $_timerStep — ${_formatTimer(_timerSecondsLeft)}',
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w700,
                                       color: AppColors.textPrimary,
@@ -588,11 +621,12 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
                                 ),
                               ),
                               const SizedBox(height: 14),
-                              OutlinedButton.icon(
-                                onPressed: () => _openSource(recipe.sourceUrl),
-                                icon: const Icon(Icons.open_in_new, size: 17),
-                                label: const Text('Ver receta original'),
-                              ),
+                              if (recipe.sourceUrl.trim().isNotEmpty)
+                                OutlinedButton.icon(
+                                  onPressed: () => _openSource(recipe.sourceUrl),
+                                  icon: const Icon(Icons.open_in_new, size: 17),
+                                  label: const Text('Ver receta original'),
+                                ),
                             ],
                           ),
                         ),

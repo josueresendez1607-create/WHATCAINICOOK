@@ -7,7 +7,6 @@ import 'package:whatcanicook/models/ingredient.dart';
 import 'package:whatcanicook/models/ingredient_catalog.dart';
 import 'package:whatcanicook/models/recipe.dart';
 import 'package:whatcanicook/models/recipe_match.dart';
-import 'package:whatcanicook/models/user_profile.dart';
 import 'package:whatcanicook/providers/app_providers.dart';
 import 'package:whatcanicook/services/recipe_matcher.dart';
 import 'package:whatcanicook/utils/feedback.dart';
@@ -246,7 +245,6 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
                         .match(
                           recipes: recipes,
                           availableKeys: available,
-                          profile: UserProfile.empty,
                         )
                         .where((m) => m.matchedCount > 0)
                         .take(_count)
@@ -692,7 +690,6 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
           .match(
             recipes: recipes,
             availableKeys: available,
-            profile: UserProfile.empty,
           )
           .where((m) => !hiddenIds.contains(m.recipe.id))
           .where((m) => m.matchedCount > 0)

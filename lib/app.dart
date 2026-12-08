@@ -1,22 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:whatcanicook/core/config.dart';
 import 'package:whatcanicook/core/routes.dart';
 import 'package:whatcanicook/core/theme.dart';
+import 'package:whatcanicook/models/recipe.dart';
 import 'package:whatcanicook/navigation/app_shell.dart';
+import 'package:whatcanicook/providers/app_providers.dart';
 import 'package:whatcanicook/screens/favorites_screen.dart';
 import 'package:whatcanicook/screens/history_screen.dart';
 import 'package:whatcanicook/screens/manual_ingredients_screen.dart';
 import 'package:whatcanicook/screens/recipe_detail_screen.dart';
 import 'package:whatcanicook/screens/scan_result_screen.dart';
+import 'package:whatcanicook/screens/cooking_mode_screen.dart';
 import 'package:whatcanicook/screens/settings_screen.dart';
 import 'package:whatcanicook/screens/shopping_list_screen.dart';
 import 'package:whatcanicook/screens/splash_screen.dart';
 
-class WhatCanICookApp extends StatelessWidget {
+class WhatCanICookApp extends ConsumerWidget {
   const WhatCanICookApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Inicia detección/reconexión automática de IA en segundo plano.
+    ref.watch(aiConnectionServiceProvider);
     return MaterialApp(
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
@@ -40,9 +46,33 @@ class WhatCanICookApp extends StatelessWidget {
               settings: settings,
             );
           case AppRoutes.recipeDetail:
-            final recipeId = settings.arguments as String? ?? '';
+            final args = settings.arguments;
+            final Recipe? recipe = args is Recipe ? args : null;
+            final recipeId = args is String
+                ? args
+                : args is Recipe
+                    ? args.id
+                    : '';
             return MaterialPageRoute(
-              builder: (_) => RecipeDetailScreen(recipeId: recipeId),
+              builder: (_) => RecipeDetailScreen(
+                recipeId: recipeId,
+                initialRecipe: recipe,
+              ),
+              settings: settings,
+            );
+          case AppRoutes.cookingMode:
+            final args = settings.arguments;
+            final Recipe? recipe = args is Recipe ? args : null;
+            final recipeId = args is String
+                ? args
+                : args is Recipe
+                    ? args.id
+                    : '';
+            return MaterialPageRoute(
+              builder: (_) => CookingModeScreen(
+                recipeId: recipeId,
+                initialRecipe: recipe,
+              ),
               settings: settings,
             );
           case AppRoutes.favorites:

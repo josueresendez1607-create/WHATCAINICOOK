@@ -62,8 +62,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="build-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" WHATCANICOOK.apk \
-            --title "WHATCANICOOK ${TAG}" \
-            --notes "Compilación automática de la rama main. Commit: ${GITHUB_SHA}" \
-            --latest
+          SHORT_SHA="${GITHUB_SHA::7}"
+          TAG="main-${SHORT_SHA}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" WHATCANICOOK.apk --clobber
+            gh release edit "$TAG" --title "WHATCANICOOK ${TAG}" --notes "Compilación automática de la rama main. Commit: ${GITHUB_SHA}" --latest
+          else
+            gh release create "$TAG" WHATCANICOOK.apk \
+              --title "WHATCANICOOK ${TAG}" \
+              --notes "Compilación automática de la rama main. Commit: ${GITHUB_SHA}" \
+              --latest
+          fi

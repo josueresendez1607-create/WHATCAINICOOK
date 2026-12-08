@@ -42,15 +42,11 @@ void main() {
     expect(items, isEmpty);
   });
 
-  test('perfil y preferencias se conservan', () async {
+  test('perfil se conserva', () async {
     final profileRepo = ProfileRepository();
 
-    await profileRepo.save(const UserProfile(name: 'Josué', vegetarian: true));
+    await profileRepo.save(const UserProfile(name: 'Josué'));
     final profile = await profileRepo.load();
     expect(profile.name, 'Josué');
-    expect(profile.vegetarian, isTrue);
-
-    await profileRepo.writePreference('tema', 'claro');
-    expect(await profileRepo.readPreference('tema'), 'claro');
   });
 }

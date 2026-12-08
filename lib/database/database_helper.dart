@@ -11,7 +11,7 @@ class DatabaseHelper {
   DatabaseHelper._();
   static final DatabaseHelper instance = DatabaseHelper._();
 
-  static const int _version = 3;
+  static const int _version = 4;
   static const String _name = 'whatcanicook.db';
 
   Database? _database;
@@ -175,6 +175,20 @@ class DatabaseHelper {
     batch.execute(
       'CREATE INDEX idx_shopping_created ON shopping_list(created_at DESC)',
     );
+    batch.execute('''
+      CREATE TABLE cooking_sessions (
+        recipe_id TEXT PRIMARY KEY,
+        current_step INTEGER NOT NULL DEFAULT 0,
+        completed_steps TEXT NOT NULL DEFAULT '[]',
+        prepared_ingredients TEXT NOT NULL DEFAULT '[]',
+        timer_seconds_left INTEGER,
+        timer_running INTEGER NOT NULL DEFAULT 0,
+        timer_step_index INTEGER,
+        started_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        completed INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
     batch.execute("INSERT INTO profile (id) VALUES (1)");
     await batch.commit(noResult: true);
   }
@@ -221,6 +235,22 @@ class DatabaseHelper {
       await db.execute(
         'CREATE INDEX IF NOT EXISTS idx_shopping_created ON shopping_list(created_at DESC)',
       );
+    }
+    if (oldVersion < 4) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS cooking_sessions (
+          recipe_id TEXT PRIMARY KEY,
+          current_step INTEGER NOT NULL DEFAULT 0,
+          completed_steps TEXT NOT NULL DEFAULT '[]',
+          prepared_ingredients TEXT NOT NULL DEFAULT '[]',
+          timer_seconds_left INTEGER,
+          timer_running INTEGER NOT NULL DEFAULT 0,
+          timer_step_index INTEGER,
+          started_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL,
+          completed INTEGER NOT NULL DEFAULT 0
+        )
+      ''');
     }
   }
 

@@ -19,7 +19,7 @@ void main() {
     );
   });
 
-  testWidgets('Configuración no expone información técnica del backend', (
+  testWidgets('Configuraci?n permite configurar backend sin exponer secretos', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -27,14 +27,19 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Configuración'), findsWidgets);
-    expect(find.textContaining('10.0.2.2'), findsNothing);
-    expect(find.textContaining('http://'), findsNothing);
+    expect(find.text('Servicio de IA'), findsOneWidget);
+    expect(find.textContaining('automáticamente'), findsWidgets);
+    expect(find.textContaining('API Key'), findsNothing);
+    expect(find.textContaining('GEMINI_API_KEY'), findsNothing);
     expect(find.textContaining('dart-define'), findsNothing);
-    expect(find.textContaining('servidor'), findsNothing);
-    await tester.scrollUntilVisible(find.textContaining('versión 1.0.0'), 300);
+    final versionFinder = find.textContaining('1.0.0');
+    await tester.dragUntilVisible(
+      versionFinder,
+      find.byType(ListView),
+      const Offset(0, -300),
+    );
     await tester.pumpAndSettle();
-    expect(find.textContaining('versión 1.0.0'), findsOneWidget);
+    expect(versionFinder, findsWidgets);
   });
 
   testWidgets('Tarjeta sin ingredientes prioriza categoría y oculta el 0%', (

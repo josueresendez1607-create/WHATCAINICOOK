@@ -1,61 +1,27 @@
 class UserProfile {
   const UserProfile({
     this.name = '',
-    this.vegetarian = false,
-    this.glutenFree = false,
-    this.highProtein = false,
-    this.lowCalorie = false,
   });
 
   final String name;
-  final bool vegetarian;
-  final bool glutenFree;
-  final bool highProtein;
-  final bool lowCalorie;
 
   static const empty = UserProfile();
 
   UserProfile copyWith({
     String? name,
-    bool? vegetarian,
-    bool? glutenFree,
-    bool? highProtein,
-    bool? lowCalorie,
   }) {
     return UserProfile(
       name: name ?? this.name,
-      vegetarian: vegetarian ?? this.vegetarian,
-      glutenFree: glutenFree ?? this.glutenFree,
-      highProtein: highProtein ?? this.highProtein,
-      lowCalorie: lowCalorie ?? this.lowCalorie,
     );
-  }
-
-  List<String> get activePreferenceLabels {
-    final labels = <String>[];
-    if (vegetarian) labels.add('Vegetariano');
-    if (glutenFree) labels.add('Sin gluten');
-    if (highProtein) labels.add('Alto en proteínas');
-    if (lowCalorie) labels.add('Bajo en calorías');
-    return labels;
   }
 
   Map<String, Object?> toMap() => {
     'name': name,
-    'vegetarian': vegetarian ? 1 : 0,
-    'gluten_free': glutenFree ? 1 : 0,
-    'high_protein': highProtein ? 1 : 0,
-    'low_calorie': lowCalorie ? 1 : 0,
   };
 
   factory UserProfile.fromMap(Map<String, Object?> map) {
-    bool b(String key) => (map[key] as int?) == 1 || map[key] == true;
     return UserProfile(
       name: map['name'] as String? ?? '',
-      vegetarian: b('vegetarian'),
-      glutenFree: b('gluten_free'),
-      highProtein: b('high_protein'),
-      lowCalorie: b('low_calorie'),
     );
   }
 }

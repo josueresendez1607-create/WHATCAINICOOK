@@ -6,6 +6,21 @@ WHATCANICOOK es una aplicación móvil desarrollada con Flutter y Dart que ayuda
 
 La aplicación utiliza una interfaz **Dark Premium**, con tonos grafito y acentos dorados.
 
+## Galería promocional
+
+Conoce las principales ideas y funciones de WHATCANICOOK a través de estos diseños promocionales.
+
+<p align="center">
+  <img src="imagen1.png" alt="WHATCANICOOK - Presentación de la aplicación" width="260" />
+  <img src="imagen2.png" alt="WHATCANICOOK - Escaneo de ingredientes con IA" width="260" />
+  <img src="imagen3.png" alt="WHATCANICOOK - Exploración de recetas" width="260" />
+</p>
+<p align="center">
+  <img src="imagen4.png" alt="WHATCANICOOK - Detalle y preparación de recetas" width="260" />
+  <img src="imagen5.png" alt="WHATCANICOOK - Selección de ingredientes" width="260" />
+  <img src="imagen6.png" alt="WHATCANICOOK - Promoción de la aplicación" width="260" />
+</p>
+
 ## ¿Por qué se desarrolló?
 
 La idea surge de una situación cotidiana: tener ingredientes en casa y no saber qué preparar con ellos. En lugar de depender de búsquedas manuales o de recetas inventadas, WHATCANICOOK permite registrar los ingredientes disponibles y encontrar coincidencias dentro de un catálogo de recetas verificadas.
@@ -179,6 +194,12 @@ WHATCAINICOOK/
 │   └── logos/              Logotipos
 ├── backend/                API Flask para reconocimiento visual
 ├── docs/                   Guías técnicas y fuentes
+├── imagen1.png             Material promocional
+├── imagen2.png             Material promocional
+├── imagen3.png             Material promocional
+├── imagen4.png             Material promocional
+├── imagen5.png             Material promocional
+├── imagen6.png             Material promocional
 ├── lib/                    Código Dart de la aplicación
 ├── test/                   Pruebas automatizadas de Flutter
 ├── tools/                  Herramientas auxiliares
